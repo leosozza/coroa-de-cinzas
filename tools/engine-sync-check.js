@@ -1,6 +1,6 @@
 // Falha (código 1) se o motor embutido no HTML divergir de engine/arcano-rules.js.
 // node tools/engine-sync-check.js coroa-de-cinzas.html engine/arcano-rules.js
-const fs = require('fs');
+import { readFileSync as _rf } from 'fs'; const fs = { readFileSync: _rf };
 const [, , HTML = 'coroa-de-cinzas.html', MOD = 'engine/arcano-rules.js'] = process.argv;
 const A = '/* ---------- Motor do Modo Arcano', Z = '/* ---------- fim do motor do Arcano ---------- */';
 const cut = t => { const a = t.indexOf(A), b = t.indexOf(Z); if (a < 0 || b < 0) throw new Error('marcadores do motor não encontrados'); return t.slice(a, b + Z.length).replace(/\r\n/g, '\n'); };

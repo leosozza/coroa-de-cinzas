@@ -20206,6 +20206,11 @@ window.__arcCam = {
     $('view-hint').hidden = true;
     return { mode:VIEW.mode, D:VIEW.droneD, pitch:VIEW.dronePitch };
   },
+  aerial(){
+    setView('aerial');
+    $('view-hint').hidden = true;
+    return { mode:VIEW.mode };
+  },
 };
 function setFlip(f){
   f = !!f;
