@@ -24432,7 +24432,7 @@ const ONLINE_TC = { xadrez:[['10+0', '10 min'], ['3+2', '3 min + 2 s'], ['5+3', 
   queue:[['10+0', '10 min'], ['3+2', '3 min + 2 s'], ['5+3', '5 min + 3 s']] };
 const NET = { api:'', ok:null, checking:null, token:null, user:null, ratings:null, ws:null, qws:null, room:null, info:null, seat:null, n:0, chain:Promise.resolve(),
   players:null, drawOffer:null, status:null, result:null, running:null, firstMoveBy:0, retry:0, retryT:0, applying:false, pend:false, began:false, ended:false,
-  wantResign:false, aiLevel:2, pendingRoom:null, mode:null };
+  wantResign:false, aiLevel:2, pendingRoom:null, mode:null, aiCountdown:null };
 // teste local: ?api=http://127.0.0.1:8787 (só endereços locais; em produção vale a constante)
 function netApi(){
   try { const q = new URLSearchParams(location.search).get('api'); if (q && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(q)) return q; } catch (e){}
@@ -24597,7 +24597,7 @@ async function onlineRename(){
   } catch (e){ onlineToast('Sem conexão com o servidor.'); $('on-name').value = NET.user.name; }
 }
 const onlineQMsg = t => { $('on-qmsg').textContent = t; };
-function onlineQReset(){ $('on-qgo').hidden = false; $('on-qcancel').hidden = true; $('on-ai').hidden = true; }
+function onlineQReset(){ $('on-qgo').hidden = false; $('on-qcancel').hidden = true; $('on-ai').hidden = true; clearInterval(NET.aiCountdown); NET.aiCountdown = null; }
 function onlineCloseQueue(){ const q = NET.qws; NET.qws = null; if (q){ try { q.close(1000); } catch (e){} } if ($('on-qgo')) onlineQReset(); }
 function onlineQueue(){
   if (!NET.ok) return;
@@ -24615,7 +24615,19 @@ function onlineQueue(){
     let m; try { m = JSON.parse(ev.data); } catch (e){ return; }
     if (m.t === 'queued') onlineQMsg(`Na fila ${ONLINE_QNAME[q] || q} (${tc})${m.deck && ARC.DECKS[m.deck] ? ` com o grimório ${ARC.DECKS[m.deck].nome}` : ''}, nota ${m.r}. Procurando rival…`);
     else if (m.t === 'waiting') onlineQMsg(`Procurando rival… ${fmtClock(m.waited)} · ${m.size} na fila${m.window < 9999 ? ` · janela de ±${m.window}` : ''}`);
-    else if (m.t === 'offer-ai'){ NET.aiLevel = m.level; $('on-ai').hidden = false; $('on-ai').textContent = `Jogar contra a IA (${LEVEL[m.level]}), sem nota`; }
+    else if (m.t === 'offer-ai'){
+      NET.aiLevel = m.level;
+      let secs = 8;
+      const btn = $('on-ai');
+      const tick = () => { btn.textContent = `Jogar contra a IA (${LEVEL[NET.aiLevel]}) em ${secs}s`; };
+      btn.hidden = false; tick();
+      clearInterval(NET.aiCountdown);
+      NET.aiCountdown = setInterval(() => {
+        secs--;
+        if (secs <= 0){ clearInterval(NET.aiCountdown); NET.aiCountdown = null; audio(); onlineAi(); }
+        else tick();
+      }, 1000);
+    }
     else if (m.t === 'match'){ NET.qws = null; onlineQReset(); onlineQMsg(`Rival encontrado: ${m.opponent.name} (${m.opponent.r}). Entrando na partida…`); onlineJoin(m.room); }
     else if (m.t === 'replaced'){ NET.qws = null; onlineQReset(); onlineQMsg('Você entrou na fila por outra aba.'); }
     else if (m.t === 'error') onlineQMsg(m.err || 'Erro na fila.');
