@@ -176,6 +176,17 @@ export default {
         return json(req, env, { mode:pool, pool, limit, top:rows.map((x, i) => ({ rank:i + 1, id:x.id, name:x.name, rating:Math.round(x.r), r:Math.round(x.r), rd:Math.round(x.rd), games:x.games, provisional:x.rd > PROVISIONAL_RD })) });
       }
 
+      if (p === '/api/stats'){
+        if (!env.DB) return json(req, env, { ok:true, games:0, players:0, total_users:0, accounts:0 });
+        const done = "result IN ('1-0', '0-1', '1/2-1/2')";
+        const [gRow, pRow, uRow] = await Promise.all([
+          env.DB.prepare(`SELECT COUNT(*) AS n FROM games WHERE ${done}`).first(),
+          env.DB.prepare(`SELECT COUNT(DISTINCT player) AS n FROM (SELECT white AS player FROM games WHERE ${done} UNION SELECT black AS player FROM games WHERE ${done})`).first(),
+          env.DB.prepare(`SELECT COUNT(*) AS n, SUM(CASE WHEN kind='account' THEN 1 ELSE 0 END) AS accts FROM users WHERE deleted=0 AND id NOT LIKE 'g_smoke%' AND name NOT LIKE 'Smoke%' AND name NOT LIKE 'Robo%'`).first(),
+        ]);
+        return json(req, env, { ok:true, games:gRow?.n||0, players:pRow?.n||0, total_users:uRow?.n||0, accounts:uRow?.accts||0 });
+      }
+
       if (p === '/api/config') return json(req, env, { tc:Object.keys(TC), queues:QUEUES, decks:DECK_IDS, rules:RULES, leagues:LEAGUES, grandmaster:GRANDMASTER, provisionalRd:PROVISIONAL_RD });
 
       const pf = p.match(/^\/api\/profile\/([A-Za-z0-9_]{3,40})$/);

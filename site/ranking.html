@@ -18,6 +18,13 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@500;700&family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@600;700&family=Alegreya:ital,wght@0,400;0,600;1,400&family=Alegreya+Sans+SC:wght@500;700&display=swap">
 <link rel="stylesheet" href="assets/site.css">
 <script src="assets/site.js" defer></script>
+<style>
+.section--stats { padding: 2rem 0 1.5rem; }
+.stats-row { display:flex; flex-wrap:wrap; gap:1rem; justify-content:center; }
+.stat-card { flex:1 1 160px; max-width:200px; background:var(--surface,#1a1916); border:1px solid var(--border,#3a3528); border-radius:10px; padding:1.1rem 1rem; text-align:center; }
+.stat-num { display:block; font-family:'Cinzel',serif; font-size:2rem; font-weight:700; color:var(--gold,#e3a548); line-height:1.1; }
+.stat-label { display:block; font-size:.75rem; color:var(--muted,#8c8070); text-transform:uppercase; letter-spacing:.06em; margin-top:.3rem; }
+</style>
 </head>
 <body data-page="ranking">
 <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
@@ -51,6 +58,17 @@
       <p class="eyebrow" style="justify-content:center">Glicko-2 · notas firmes</p>
       <h1>Ranking</h1>
       <p>Os campeões do Xadrez Puro e do Modo Arcano. Cada modo tem a sua própria nota.</p>
+    </div>
+  </section>
+
+  <section class="section section--stats" aria-label="Números do jogo">
+    <div class="wrap">
+      <div class="stats-row" id="stats-row">
+        <div class="stat-card"><span class="stat-num" id="stat-games">—</span><span class="stat-label">partidas jogadas</span></div>
+        <div class="stat-card"><span class="stat-num" id="stat-players">—</span><span class="stat-label">jogadores únicos</span></div>
+        <div class="stat-card"><span class="stat-num" id="stat-users">—</span><span class="stat-label">contas e convidados</span></div>
+        <div class="stat-card"><span class="stat-num" id="stat-accounts">—</span><span class="stat-label">contas criadas</span></div>
+      </div>
     </div>
   </section>
 
@@ -176,6 +194,19 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   leagues().then(() => select(pool));
+
+  async function loadStats(){
+    try {
+      const r = await AC.fetchApi('/api/stats', { token:null });
+      if (!r || !r.ok) return;
+      const fmt = n => n >= 1000 ? (n/1000).toFixed(1).replace('.0','') + 'k' : String(n);
+      document.getElementById('stat-games').textContent   = fmt(r.j.games);
+      document.getElementById('stat-players').textContent = fmt(r.j.players);
+      document.getElementById('stat-users').textContent   = fmt(r.j.total_users);
+      document.getElementById('stat-accounts').textContent= fmt(r.j.accounts);
+    } catch(e){}
+  }
+  loadStats();
 });
 </script>
 </body>

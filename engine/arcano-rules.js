@@ -1122,3 +1122,4 @@ const arcanoRules = (catalog = []) => {
 
 // Node/Workers: const arcanoRules = require("./arcano-rules.js"); const ARC = arcanoRules(require("../data/cartas.json").cartas);
 if (typeof module !== "undefined" && module.exports) module.exports = arcanoRules;
+export default arcanoRules;
