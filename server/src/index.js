@@ -9,6 +9,8 @@
 //   GET  /api/queue/:fila/:ritmo/ws   filas: ranked, casual (Xadrez Puro), arcano-ranked, arcano-casual (12+5; o hello leva o grimório)
 //   GET  /api/profile/:uid            perfil público: notas e ligas, vitórias/derrotas/empates por modo, grimório mais usado, últimas 20
 //   GET  /api/replay/:id              replay de partida terminada: semente, grimórios e ações (o motor refaz tudo, mãos inclusive)
+//   POST /api/hit {k:'visit'|'ai_game'}   contador anônimo por dia
+//   GET  /api/stats                      visitas, jogadores, partidas online e contra a IA (sem contas de teste)
 //   GET  /api/leaderboard?mode=xadrez|arcano&limit=50  ranking: id, nome, nota, rd e partidas (só contas com partida ranqueada)
 //   GET  /api/auth/providers                      provedores de login configurados
 //   POST /api/auth/start   (Bearer do convidado) { provider, return } -> { url } (state + PKCE)
@@ -176,15 +178,27 @@ export default {
         return json(req, env, { mode:pool, pool, limit, top:rows.map((x, i) => ({ rank:i + 1, id:x.id, name:x.name, rating:Math.round(x.r), r:Math.round(x.r), rd:Math.round(x.rd), games:x.games, provisional:x.rd > PROVISIONAL_RD })) });
       }
 
+      // contador anônimo por dia (sem dado pessoal): visitas do site/jogo e partidas contra a IA de reserva da fila
+      if (p === '/api/hit' && req.method === 'POST'){
+        const k = (await body(req)).k;
+        if (!['visit', 'ai_game'].includes(k)) return json(req, env, { err:'Chave desconhecida.' }, 400);
+        const day = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);   // dia no horário de Brasília
+        if (env.DB) await env.DB.prepare('INSERT INTO metrics (day, key, n) VALUES (?, ?, 1) ON CONFLICT(day, key) DO UPDATE SET n = n + 1').bind(day, k).run();
+        return json(req, env, { ok:true });
+      }
+
       if (p === '/api/stats'){
-        if (!env.DB) return json(req, env, { ok:true, games:0, players:0, total_users:0, accounts:0 });
-        const done = "result IN ('1-0', '0-1', '1/2-1/2')";
-        const [gRow, pRow, uRow] = await Promise.all([
-          env.DB.prepare(`SELECT COUNT(*) AS n FROM games WHERE ${done}`).first(),
-          env.DB.prepare(`SELECT COUNT(DISTINCT player) AS n FROM (SELECT white AS player FROM games WHERE ${done} UNION SELECT black AS player FROM games WHERE ${done})`).first(),
-          env.DB.prepare(`SELECT COUNT(*) AS n, SUM(CASE WHEN kind='account' THEN 1 ELSE 0 END) AS accts FROM users WHERE deleted=0 AND id NOT LIKE 'g_smoke%' AND name NOT LIKE 'Smoke%' AND name NOT LIKE 'Robo%'`).first(),
+        if (!env.DB) return json(req, env, { ok:true, visits:0, visits_today:0, players:0, accounts:0, games:0, ai_games:0 });
+        // contas de teste (smoke, robôs e testes manuais) ficam fora de todos os números
+        const real = "deleted = 0 AND name NOT LIKE 'Smoke%' AND name NOT LIKE 'Robo%' AND name NOT LIKE 'Teste%'";
+        const day = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
+        const [g, u, m] = await Promise.all([
+          env.DB.prepare(`SELECT COUNT(*) AS n FROM games WHERE result IN ('1-0', '0-1', '1/2-1/2') AND white IN (SELECT id FROM users WHERE ${real}) AND black IN (SELECT id FROM users WHERE ${real})`).first(),
+          env.DB.prepare(`SELECT COUNT(*) AS n, SUM(CASE WHEN kind = 'account' THEN 1 ELSE 0 END) AS accts FROM users WHERE ${real}`).first(),
+          env.DB.prepare('SELECT key, SUM(n) AS n, SUM(CASE WHEN day = ? THEN n ELSE 0 END) AS today FROM metrics GROUP BY key').bind(day).all(),
         ]);
-        return json(req, env, { ok:true, games:gRow?.n||0, players:pRow?.n||0, total_users:uRow?.n||0, accounts:uRow?.accts||0 });
+        const k = {}; for (const r of m.results) k[r.key] = r;
+        return json(req, env, { ok:true, visits:k.visit?.n || 0, visits_today:k.visit?.today || 0, players:u?.n || 0, accounts:u?.accts || 0, games:g?.n || 0, ai_games:k.ai_game?.n || 0 });
       }
 
       if (p === '/api/config') return json(req, env, { tc:Object.keys(TC), queues:QUEUES, decks:DECK_IDS, rules:RULES, leagues:LEAGUES, grandmaster:GRANDMASTER, provisionalRd:PROVISIONAL_RD });

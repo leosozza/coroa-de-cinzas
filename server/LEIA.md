@@ -20,7 +20,7 @@ npx wrangler@4 d1 migrations apply arcane-chess --remote
 npx wrangler@4 secret put SESSION_SECRET                     # valor aleatório longo
 npx wrangler@4 deploy
 ```
-Durable Objects com SQLite e D1 cabem no plano gratuito. `DEV_TC`, `RECONNECT_MS`, `FIRST_MOVE_MS`, `QUEUE_AI_MS` e `SHOW_MS` não devem existir em produção (padrões: 60 s, 60 s, 30 s e 30 s).
+Durable Objects com SQLite e D1 cabem no plano gratuito. `DEV_TC`, `RECONNECT_MS`, `FIRST_MOVE_MS`, `QUEUE_AI_MS` e `SHOW_MS` não devem existir em produção (padrões: 60 s, 60 s, 8 s e 30 s; a espera da fila pela IA muda no `aiMs` de `src/queue.js`).
 
 ## Protocolo
 - `POST /api/guest {name?}` → `{ token, user }`. A ficha vai no `Authorization: Bearer` e na 1ª mensagem do WebSocket.

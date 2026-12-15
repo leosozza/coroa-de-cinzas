@@ -1,5 +1,5 @@
 // Fila (Durable Object): uma por fila e ritmo, ex. "ranked:10+0". Junta jogadores por nota com uma janela que abre
-// conforme a espera; achou o par, cria a sala já com os dois lugares e avisa os dois. Sem rival em 30 s, oferece a IA
+// conforme a espera; achou o par, cria a sala já com os dois lugares e avisa os dois. Sem rival em 8 s, oferece a IA
 // (no aparelho do jogador, sem nota) e continua procurando enquanto ele quiser.
 import { verifySession, randomId } from './auth.js';
 import { getRating } from './ratings.js';
@@ -21,7 +21,7 @@ export const aiLevel = r => (r < 1300 ? 1 : r < 1700 ? 2 : 3);
 
 export class Matchmaker {
   constructor(ctx, env){ this.ctx = ctx; this.env = env; }
-  get aiMs(){ return +this.env.QUEUE_AI_MS || 30000; }
+  get aiMs(){ return +this.env.QUEUE_AI_MS || 8000; }  // subir conforme a fila encher
   tickets(){ return this.ctx.getWebSockets().map(ws => ({ ws, t:ws.deserializeAttachment() || {} })).filter(x => x.t.uid && !x.t.done); }
   send(ws, o){ try { ws.send(JSON.stringify(o)); } catch (e){} }
 

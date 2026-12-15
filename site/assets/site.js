@@ -63,6 +63,13 @@
     } finally { clearTimeout(t); }
   }
 
+  // uma visita por navegador por dia no contador anônimo do servidor (a mesma chave do jogo); robôs (webdriver) não contam
+  (function visit(){
+    if (navigator.webdriver) return;
+    try { const d = new Date().toISOString().slice(0, 10); if (localStorage.getItem('ac_visit') === d) return; localStorage.setItem('ac_visit', d); } catch (e){ return; }
+    fetchApi('/api/hit', { token:null, body:{ k:'visit' } }).catch(() => {});
+  })();
+
   // /api/me uma vez por página; ficha inválida (401) é descartada, como no jogo
   let meP = null;
   function me(force){
