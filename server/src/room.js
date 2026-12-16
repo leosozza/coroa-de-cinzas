@@ -4,6 +4,7 @@
 import { ARC, CATALOG, DECK_IDS as DECKS, RULES } from './engine.js';
 import { verifySession } from './auth.js';
 import { rateGame } from './ratings.js';
+import { ensureSeason } from './seasons.js';
 
 const TRAP = new Set(CATALOG.filter(c => c.tipo === 'armadilha').map(c => c.id));
 // ritmos: [minutos, incremento em segundos]; 'livre' = sem relógio (amistosa)
@@ -230,6 +231,8 @@ export class GameRoom {
     if (g.s && !g.s.over) g.s.over = { kind:'servidor', winner, reason };
     await this.ctx.storage.deleteAlarm();
     // a nota vem antes do registro, para o histórico guardar a variação de cada lado
+    // a temporada que acabou fecha antes da primeira partida ranqueada da seguinte (redução das notas)
+    if (g.ranked && this.env.DB) await ensureSeason(this.env.DB).catch(() => {});
     if (g.ranked && this.env.DB && g.seats.w && g.seats.b){
       try { g.result.rating = await rateGame(this.env.DB, g.mode, g.seats.w.uid, g.seats.b.uid, winner === 'w' ? 1 : winner === 'b' ? 0 : 0.5); }
       catch (e){ console.log('nota', e.message); }

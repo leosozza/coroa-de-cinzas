@@ -16,6 +16,10 @@ PUBLIC_URL = "https://arcanechess.pages.dev"
 GOOGLE_CLIENT_ID = ""
 DISCORD_CLIENT_ID = ""
 
+# fecha a temporada da ranqueada que acabou (00:05 em Brasília), mesmo sem partidas
+[triggers]
+crons = ["5 3 * * *"]
+
 [[durable_objects.bindings]]
 name = "GAME"
 class_name = "GameRoom"

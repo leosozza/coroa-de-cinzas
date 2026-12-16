@@ -641,6 +641,46 @@ body.imm .top .quit-btn:not([hidden]){display:inline-flex; align-items:center}
 .mode-card em{position:absolute; right:12px; bottom:10px; font-style:normal; font-family:var(--f-ui); font-size:.7rem; letter-spacing:.1em; color:#bfa8ff; border:1px solid rgba(170,120,255,.5); padding:1px 7px; border-radius:10px}
 .camp-card{grid-column:1 / -1; min-height:92px; border-color:#f0cf7a; background:linear-gradient(120deg, rgba(60,40,14,.95), rgba(26,18,30,.95) 60%, rgba(14,30,40,.95))}
 .camp-card b{font-size:1.25rem}
+.hoje-card{grid-column:1 / -1; min-height:84px; border-color:#b9a0ff; background:linear-gradient(120deg, rgba(34,22,60,.95), rgba(20,16,30,.95) 55%, rgba(50,30,14,.92))}
+.hoje-card b{font-size:1.15rem}
+.hoje-card em.feito{color:#9fd8a8; border-color:rgba(127,208,138,.6)}
+.hoje .camp-head h2{color:#d8c8ff}
+.hoje-obj{font-size:1.05rem !important; color:#f6e2a8 !important; font-family:var(--f-engrave); letter-spacing:.02em}
+.hoje-res{font-family:var(--f-ui); letter-spacing:.05em; color:#cfc6b4 !important}
+.hoje-res b{color:#9fd8a8}
+#hoje-go{margin-top:6px; min-height:44px; padding:8px 18px}
+.hoje-mis h3{margin:0; font-family:var(--f-display); font-size:1.5rem; color:#f0cf7a}
+.hoje-bar{display:block; height:6px; margin:4px 0 2px; border-radius:3px; background:rgba(255,255,255,.1); overflow:hidden}
+.hoje-bar i{display:block; height:100%; background:linear-gradient(90deg, #b9a0ff, #f0cf7a); border-radius:3px}
+.hoje-premio{font-family:var(--f-ui); letter-spacing:.06em; color:#f0cf7a; white-space:nowrap}
+.camp-phases li.hoje-feita{border-color:rgba(127,208,138,.6)}
+.camp-phases li.hoje-feita b{color:#9fd8a8}
+.camp-phases li.hoje-feita .hoje-premio{color:#9fd8a8}
+.grim-f button{min-height:40px; width:100%}
+.grim .camp-head h2{color:#e6c98a}
+.camp-total.cheio{color:#9fd8a8; border-color:rgba(127,208,138,.6)}
+.grim-slots{display:flex; gap:8px; flex-wrap:wrap}
+.grim-slots button{min-height:40px; padding:6px 14px}
+.grim-slots button small{color:var(--ash); font-size:.8em}
+.grim-slots button[aria-selected=true]{border-color:#f0cf7a; color:#f6e2a8; box-shadow:inset 0 0 0 1px rgba(240,207,122,.5)}
+.grim-ctl{display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap; margin-top:12px}
+.grim-ctl .field{display:flex; flex-direction:column; gap:4px; min-width:160px}
+.grim-ctl label{font-family:var(--f-ui); font-size:.75rem; letter-spacing:.1em; text-transform:uppercase; color:var(--ash)}
+.grim-ctl input{font-family:var(--f-body); font-size:.95rem; color:var(--bone); background:var(--stone); border:1px solid var(--seam); border-radius:3px; padding:8px 12px; min-height:40px}
+.grim-ctl input:focus-visible{outline:2px solid var(--ember); outline-offset:1px}
+.grim-ctl > button{min-height:40px; padding:6px 16px}
+.grim-lista{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:10px}
+.grim-card{display:grid; grid-template-columns:72px 1fr; grid-template-rows:1fr auto; column-gap:12px; row-gap:6px; padding:10px; border:1px solid rgba(232,192,112,.22); border-radius:8px; background:rgba(14,12,18,.94)}
+.grim-card.on{border-color:var(--tc2); background:linear-gradient(140deg, rgba(14,12,18,.94) 55%, color-mix(in srgb, var(--tc) 45%, transparent))}
+.grim-art{grid-row:1 / span 2; position:relative; width:72px; height:100px; border-radius:5px; overflow:hidden; background:linear-gradient(var(--tc), #0b0910)}
+.grim-art img{width:100%; height:100%; object-fit:cover; display:block}
+.grim-cost{position:absolute; left:4px; top:4px; min-width:22px; height:22px; border-radius:50%; display:grid; place-items:center; background:rgba(8,6,12,.85); border:1px solid var(--tc2); color:#f6e2a8; font-family:var(--f-ui); font-size:.8rem}
+.grim-txt b{display:block; font-family:var(--f-ui); letter-spacing:.03em; color:#f6e2a8; line-height:1.15}
+.grim-txt small{display:block; margin-top:2px; color:var(--tc2); font-family:var(--f-ui); font-size:.72rem; letter-spacing:.06em}
+.grim-txt p{margin:4px 0 0; font-size:.84rem; line-height:1.3; color:#d8cfbd; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden}
+.grim-qty{grid-column:2; display:flex; align-items:center; gap:8px}
+.grim-qty button{min-width:40px; min-height:36px; padding:0 10px; font-size:1.1rem; line-height:1}
+.grim-qty span{min-width:28px; text-align:center; font-family:var(--f-ui); color:#f0cf7a}
 .camp{position:fixed; inset:0; z-index:61; overflow-y:auto; padding:20px 14px 36px; background:radial-gradient(ellipse at 50% 0%, rgba(60,40,14,.55), rgba(6,5,10,.97) 60%), #07060a; color:var(--bone)}
 .camp[hidden]{display:none}
 .camp-inner{max-width:980px; margin:0 auto; display:flex; flex-direction:column; gap:14px}
@@ -797,6 +837,8 @@ body.reino-b-deserto .force.b .meter i, body.reino-w-deserto .force.w .meter i{b
 .setup .flabel{font-family:var(--f-ui); font-size:.72rem; letter-spacing:.1em; color:var(--ash)}
 .on-rating{font-family:var(--f-ui); color:var(--bone); min-height:40px; display:flex; align-items:center; gap:6px; flex-wrap:wrap}
 .on-rating em{font-style:normal; color:#f0d48a}
+.on-season{margin:-4px 0 10px}
+.on-season b{color:#f0d48a; font-weight:600}
 .on-off{display:grid; gap:8px; padding:12px; border:1px solid rgba(255,106,90,.45); border-radius:4px; background:rgba(60,18,16,.35); color:var(--bone)}
 .on-off b{color:#ff9a8a; font-family:var(--f-engrave); letter-spacing:.06em}
 .on-off button{justify-self:start}
@@ -1057,6 +1099,43 @@ body.cin .cin-wake i::before{content:''; display:block; width:100%; height:100%;
     <section class="camp-world" id="camp-world" aria-live="polite"></section>
   </div>
 </div>
+<div class="camp hoje" id="hoje" role="dialog" aria-modal="true" aria-labelledby="hoje-t" hidden>
+  <div class="camp-inner">
+    <div class="camp-top">
+      <button type="button" id="hoje-back" class="camp-backbtn">← Menu</button>
+      <div class="camp-head"><h2 id="hoje-t">Desafio do dia</h2><p id="hoje-data"></p></div>
+      <span class="camp-total" id="hoje-ouro" title="Ouro de Runa: o prêmio das missões"></span>
+    </div>
+    <section class="camp-world" id="hoje-des" aria-live="polite"></section>
+    <section class="camp-world hoje-mis" aria-labelledby="hoje-mis-t">
+      <h3 id="hoje-mis-t">Missões de hoje</h3>
+      <ol class="camp-phases" id="hoje-mis"></ol>
+      <p class="camp-note" id="hoje-mis-nota"></p>
+    </section>
+  </div>
+</div>
+<div class="camp grim" id="grim" role="dialog" aria-modal="true" aria-labelledby="grim-t" hidden>
+  <div class="camp-inner">
+    <div class="camp-top">
+      <button type="button" id="grim-back" class="camp-backbtn">← Voltar</button>
+      <div class="camp-head"><h2 id="grim-t">Seu grimório</h2><p>20 cartas, até 2 de cada. Vale no Modo Arcano deste aparelho: a dois, contra a IA ou assistindo.</p></div>
+      <span class="camp-total" id="grim-count" aria-live="polite"></span>
+    </div>
+    <section class="camp-world grim-bar" aria-label="Escolha e nome do grimório">
+      <div class="grim-slots" role="tablist" aria-label="Seus grimórios" id="grim-slots"></div>
+      <div class="grim-ctl">
+        <div class="field"><label for="grim-nome">Nome</label><input id="grim-nome" type="text" maxlength="20" spellcheck="false" autocomplete="off"></div>
+        <div class="field"><label for="grim-base">Começar de</label><select id="grim-base"><option value="">Escolha um pronto…</option><option value="tempestade">Tempestade</option><option value="cinzas">Cinzas</option><option value="arcano">Arcano</option></select></div>
+        <button type="button" id="grim-limpar">Limpar</button>
+        <button type="button" id="grim-apagar">Apagar</button>
+        <button type="button" class="btn-main" id="grim-salvar">Salvar</button>
+      </div>
+      <p class="camp-note" id="grim-msg" role="status"></p>
+    </section>
+    <ul class="grim-lista" id="grim-cartas" aria-label="Cartas do Modo Arcano"></ul>
+    <p class="camp-note">A ranqueada e as partidas online usam os três grimórios prontos, iguais para todos.</p>
+  </div>
+</div>
 <div class="camp-intro" id="camp-intro" role="dialog" aria-modal="true" aria-labelledby="camp-intro-t" hidden>
   <div class="camp-intro-bg" id="camp-intro-bg" aria-hidden="true"></div>
   <video id="camp-intro-v" playsinline preload="auto"></video>
@@ -1072,6 +1151,7 @@ body.cin .cin-wake i::before{content:''; display:block; width:100%; height:100%;
     <div class="acts-top"><button class="btn-main title-continue" id="t-continue" type="button" hidden>Continuar partida</button></div>
     <div class="modes" id="t-modes">
       <button class="mode-card camp-card" type="button" data-mode="campanha"><b>Conquista dos Mundos</b><span>A campanha do Guardião: 8 mundos, 48 fases, os chefões e os 7 Selos do Livro da Vida.</span><em>Novo</em></button>
+      <button class="mode-card hoje-card" type="button" data-mode="hoje"><b>Desafio do dia</b><span id="hoje-card-t">Um desafio novo por dia, igual para todos, e três missões que valem Ouro de Runa.</span><em id="hoje-card-em">Novo</em></button>
       <button class="mode-card" type="button" data-mode="padrao"><b>Modo Padrão</b><span>Xadrez clássico contra a IA ou a dois no mesmo aparelho.</span></button>
       <button class="mode-card" type="button" data-mode="spec"><b>Modo Espectador</b><span>IA contra IA: assista, pause, volte um lance ou assuma um lado.</span></button>
       <button class="mode-card" type="button" data-mode="aprendiz"><b>Modo Aprendiz</b><span>Sete lições guiadas, dicas do motor e insígnias.</span><em id="apr-count">0/7 insígnias</em></button>
@@ -1110,6 +1190,7 @@ body.cin .cin-wake i::before{content:''; display:block; width:100%; height:100%;
       <div class="row">
         <div class="field"><label for="a-deck-w">Grimório das Brancas</label><select id="a-deck-w"><option value="tempestade">Tempestade</option><option value="cinzas">Cinzas</option><option value="arcano">Arcano</option></select></div>
         <div class="field"><label for="a-deck-b">Grimório das Negras</label><select id="a-deck-b"><option value="cinzas">Cinzas</option><option value="tempestade">Tempestade</option><option value="arcano">Arcano</option></select></div>
+        <div class="field grim-f"><span class="flabel">Grimório próprio</span><button type="button" id="a-grim">Montar seu grimório</button></div>
         <div class="field"><label for="a-opp">Adversário</label><select id="a-opp"><option value="pvp">Dois jogadores (passe o aparelho)</option><option value="ai">Contra a IA</option><option value="spec">IA contra IA (assistir)</option></select></div>
         <div class="field" id="a-diff-f" hidden><label for="a-diff">Nível da IA</label><select id="a-diff"><option value="1">Easy · Recruta</option><option value="2" selected>Medium · Veterano</option><option value="3">Expert · Mestre</option></select></div>
         <div class="field" id="a-dw-f" hidden><label for="a-diff-w">Nível das Brancas</label><select id="a-diff-w"><option value="1">Easy · Recruta</option><option value="2" selected>Medium · Veterano</option><option value="3">Expert · Mestre</option></select></div>
@@ -1134,6 +1215,7 @@ body.cin .cin-wake i::before{content:''; display:block; width:100%; height:100%;
           <div class="field"><label for="on-name">Seu nome</label><input id="on-name" type="text" maxlength="20" autocomplete="nickname" spellcheck="false"></div>
           <div class="field"><span class="flabel">Sua nota</span><span class="on-rating" id="on-rating">—</span></div>
         </div>
+        <p class="hint on-season" id="on-season" hidden></p>
         <div class="on-acct" id="on-acct">
           <p class="hint" id="on-acct-txt"></p>
           <div class="on-acct-btns" id="on-login"></div>
@@ -19987,6 +20069,7 @@ function showEnd(){
   if (cfg.mode === 'online') onlineEndExtra();
   if (cfg.mode === 'spec') seriesEnd();
   if (CAMP.run) campEnd(o); else { $('camp-endmap').hidden = true; $('camp-endnext').hidden = true; }
+  if (typeof hojeFimPartida === 'function') hojeFimPartida(o);
   setTimeout(() => { if (S.over){ $('end').hidden = false; $('again').focus(); } }, 650 * SPD);
 }
 
@@ -20867,6 +20950,7 @@ function openTitle(){
   t.hidden = false;
   renderThumbs();
   $('apr-count').textContent = `${aprCount()}/7 insígnias`;
+  if (typeof hojeCard === 'function') hojeCard();
   fitCache.clear(); projDirty = true;
   cinApply();
   setTimeout(() => { const b = t.querySelector('.mode-card'); if (b) b.focus(); }, 30);
@@ -21025,7 +21109,7 @@ function renderThumbs(){
   setTimeout(step, 60);
 }
 function syncThumbs(){ for (const b of $('t-arenas').children) b.setAttribute('aria-pressed', String(b.dataset.arena === (arenaPending || arena))); }
-document.querySelectorAll('#t-modes [data-mode]').forEach(b => b.addEventListener('click', () => { audio(); if (b.dataset.mode === 'campanha'){ campOpen(); return; } showSetup(b.dataset.mode); }));
+document.querySelectorAll('#t-modes [data-mode]').forEach(b => b.addEventListener('click', () => { audio(); if (b.dataset.mode === 'campanha'){ campOpen(); return; } if (b.dataset.mode === 'hoje'){ hojeOpen(); return; } showSetup(b.dataset.mode); }));
 $('t-back1').addEventListener('click', () => showSetup(null));
 $('t-back2').addEventListener('click', () => showSetup(null));
 $('t-start').addEventListener('click', () => { audio(); startPadrao(); });
@@ -21931,6 +22015,7 @@ async function arcPlay(){
   if (cfg.mode === 'online' && !NET.applying){ onlineCard(); return; }
   const r = ARC.playCard(G.s, ARCUI.sel, ARCUI.picks);
   if (!r.ok){ arcMsg(r.err); return; }
+  if ((cfg.mode === 'ai' || cfg.mode === 'online') && cfg.human && G.s.turn === cfg.human && typeof hojeCarta === 'function') hojeCarta();
   G.s = r.state;
   ARCUI.sel = null; ARCUI.picks = []; ARCUI.opts = []; arcMarks();
   busy = true; arcRender(); renderAll();
@@ -23580,8 +23665,10 @@ function arcNewGame(){
   $('end').hidden = true; $('arc-pass').hidden = true;
   ARCUI.sel = null; ARCUI.picks = []; ARCUI.opts = []; ARCUI.hidden = false; ARCUI.arrows = []; ARCUI.reply = null; ARCUI.reveal = false;
   clockStart();
-  const dn = id => (ARC.DECKS[id] && ARC.DECKS[id].nome) || (id === 'custom' ? 'o grimório da campanha' : id);
-  pushLog(`Começa o <b>Modo Arcano</b>. Grimórios: ${sideCurto('w')} com <b>${dn(G.s.arc.decks.w)}</b>, ${sideCurto('b')} com <b>${dn(G.s.arc.decks.b)}</b>.`);
+  // o nome do grimório próprio só vale para os grimórios com que ele foi escolhido (cfg.arcNomes.decks)
+  const nm = cfg.arcNomes && cfg.arcNomes.decks === cfg.arcDecks ? cfg.arcNomes : null;
+  const dn = (id, c) => (ARC.DECKS[id] && ARC.DECKS[id].nome) || (id === 'custom' ? (nm && nm[c] ? escHtml(nm[c]) : 'o grimório da campanha') : id);
+  pushLog(`Começa o <b>Modo Arcano</b>. Grimórios: ${sideCurto('w')} com <b>${dn(G.s.arc.decks.w, 'w')}</b>, ${sideCurto('b')} com <b>${dn(G.s.arc.decks.b, 'b')}</b>.`);
   snd('v_inicio', { delay:0.3 }); reinoVinheta();
   setFlip(false);
   layout();
@@ -23598,7 +23685,7 @@ function startArcanoSpec(){
   if (AC) for (const id of ARC_SFX) loadOne(id);
   if (cfg.mode !== 'spec'){ SERIES.cine = cine.mode; SERIES.view = VIEW.mode; }
   Object.assign(cfg, { mode:'spec', arc:true, diffW:+$('a-diff-w').value, diffB:+$('a-diff-b').value, speed:$('a-speed').value, paused:false, clock:'none', undoLeft:0, human:null,
-    arcDecks:{ w:$('a-deck-w').value, b:$('a-deck-b').value } });
+    arcDecks:grimDecksSetup() });
   Object.assign(SERIES, { n:1, w:0, b:0, d:0 });
   cine.mode = { slow:'full', normal:'fast', fast:'off' }[cfg.speed];
   $('cine-mode').value = cine.mode;
@@ -23610,13 +23697,19 @@ function startArcanoSpec(){
   arcNewGame();
   syncViewUI();
 }
+// grimórios do setup do Arcano: o pronto pelo nome, o próprio como lista de cartas (com o nome para a crônica)
+function grimDecksSetup(){
+  const vw = $('a-deck-w').value, vb = $('a-deck-b').value, decks = { w:grimDeck(vw), b:grimDeck(vb) };
+  cfg.arcNomes = { decks, w:Array.isArray(decks.w) ? grimNome(vw) : null, b:Array.isArray(decks.b) ? grimNome(vb) : null };
+  return decks;
+}
 function startArcano(){
   if (typeof campLeave === 'function') campLeave();
   if ($('a-opp').value === 'spec'){ startArcanoSpec(); return; }
   aprExit(); leaveSpec();
   if (AC) for (const id of ARC_SFX) loadOne(id);
   const opp = $('a-opp').value, col = $('a-color').value;
-  Object.assign(cfg, { mode:opp, arc:true, human:opp === 'ai' ? (col === 'r' ? (Math.random() < 0.5 ? 'w' : 'b') : col) : 'w', diff:+$('a-diff').value, clock:'none', undoLeft:0, paused:false, arcDecks:{ w:$('a-deck-w').value, b:$('a-deck-b').value } });
+  Object.assign(cfg, { mode:opp, arc:true, human:opp === 'ai' ? (col === 'r' ? (Math.random() < 0.5 ? 'w' : 'b') : col) : 'w', diff:+$('a-diff').value, clock:'none', undoLeft:0, paused:false, arcDecks:grimDecksSetup() });
   $('mode').value = opp;
   clockStart();
   closeTitle();
@@ -24017,12 +24110,14 @@ function campTick(){
 // fim de uma fase: estrelas, carta, Selo, próximo mundo
 function campEnd(o){
   const r = CAMP.run; if (!r) return;
+  if (r.desafio){ hojeFim(o, r); return; }
   const m = CAMP_MUNDOS[r.w - 1], f = CAMP_FASES[r.p - 1];
   const hist = G.history ? G.history({ verbose:true }) : [], meus = hist.filter(x => x.color === cfg.human).length;
   const venceu = !!o.winner && o.winner === cfg.human && (o.kind === 'mate' || o.kind === 'campanha');
   const novas = [venceu, venceu && r.capturado, venceu && (r.limite || meus <= 30)];
   const k = `${r.w}-${r.p}`, ant = CAMP.save.fases[k] || [0, 0, 0];
   CAMP.save.fases[k] = ant.map((x, i) => x || (novas[i] ? 1 : 0));
+  if (novas.some((x, i) => x && !ant[i]) && typeof hojeConta === 'function') hojeConta('estrela');
   let extra = '';
   if (venceu && r.capturado){
     if (r.p === 6){ if (!CAMP.save.selos.includes(r.w)) CAMP.save.selos.push(r.w); }
@@ -24042,18 +24137,411 @@ function campEnd(o){
     : (o.kind === 'campanha' && !r.sobreviver ? `O mate não saiu em ${r.limite} lance${r.limite > 1 ? 's' : ''}. Tente de novo.` : `Mundo ${r.w}, ${f.nome}: o rival venceu desta vez.`)) + fala + extra + abriu;
   $('end-stats').insertAdjacentHTML('afterbegin', `<span class="camp-endst"><b>${s.map(x => x ? '★' : '☆').join('')}</b>estrelas</span>`);
   $('again').textContent = 'Jogar a fase de novo';
-  $('camp-endmap').hidden = false;
+  $('camp-endmap').textContent = 'Voltar ao mapa'; $('camp-endmap').hidden = false;
   const prox = r.p < 6 ? [r.w, r.p + 1] : r.w < 8 ? [r.w + 1, 1] : null;
   $('camp-endnext').hidden = !(venceu && prox && campOpenPhase(prox[0], prox[1]));
   $('camp-endnext').dataset.next = prox ? prox.join('-') : '';
 }
-$('again').addEventListener('click', e => { if (!CAMP.run) return; e.stopImmediatePropagation(); audio(); $('end').hidden = true; campStart(CAMP.run.w, CAMP.run.p); }, true);
-$('camp-endmap').addEventListener('click', () => { audio(); $('end').hidden = true; const w = CAMP.run ? CAMP.run.w : 1; CAMP.run = null; campOpen(); CAMP.sel = w; campRender(); });
+$('again').addEventListener('click', e => { if (!CAMP.run) return; e.stopImmediatePropagation(); audio(); $('end').hidden = true; if (CAMP.run.desafio) hojeStart(CAMP.run.desafio.day); else campStart(CAMP.run.w, CAMP.run.p); }, true);
+$('camp-endmap').addEventListener('click', () => {
+  audio(); $('end').hidden = true;
+  if (CAMP.run && CAMP.run.desafio){ CAMP.run = null; hojeOpen(); return; }
+  const w = CAMP.run ? CAMP.run.w : 1; CAMP.run = null; campOpen(); CAMP.sel = w; campRender();
+});
 $('camp-endnext').addEventListener('click', () => { audio(); $('end').hidden = true; const [w, p] = ($('camp-endnext').dataset.next || '').split('-').map(Number); if (w) campStart(w, p); });
 // qualquer outro modo encerra a campanha em andamento
 const campLeave = () => { CAMP.run = null; campVozTok++; $('camp-endmap').hidden = true; $('camp-endnext').hidden = true; };
 // testes: ?dbg na URL expõe atalhos da campanha
 if (new URLSearchParams(location.search).has('dbg')) window.CAMPDBG = { sel:w => { CAMP.sel = w; campRender(); }, start:(w, p) => campStart(w, p), move:(f, t) => doMove({ from:f, to:t }), run:() => CAMP.run && { w:CAMP.run.w, p:CAMP.run.p, capturado:CAMP.run.capturado, portador:campPortadorCasa() }, open:() => campOpen() };
+
+/* ---------- Desafio do dia e missões diárias (Fase 2 do online) ----------
+   Um desafio novo por dia (meia-noite de Brasília), o mesmo para todos: o tipo gira entre Relâmpago, Caça ao Selo,
+   Sobrevivência, A regra do mundo e Problema; o rival (um dos mundos 2 a 8), o nível e o grimório saem da data. A partida
+   usa as regras das fases da Conquista dos Mundos (CAMP.run com "desafio"): limite de lances, sobrevivência, Portador.
+   Três missões por dia (uma fácil, uma média e uma difícil, também iguais para todos) valem Ouro de Runa; cumprir as três
+   abre o baú do dia. Tudo fica no navegador e, com uma sessão online, o resultado do desafio e as missões vão para a conta
+   (/api/desafio e /api/missoes; o servidor só soma). O Ouro de Runa ainda não se gasta: a loja de visuais é da Fase 3. */
+const HOJE_KEY = 'arcane-chess:hoje';
+const HOJE_EPOCA = Date.UTC(2026, 11, 16);   // dia 0 da rotação dos tipos
+const hojeDia = (t = Date.now()) => new Date(t - 3 * 3600e3).toISOString().slice(0, 10);
+const hojeIdx = d => Math.round((Date.parse(d + 'T00:00:00Z') - HOJE_EPOCA) / 86400000);
+const hojeDataTxt = d => new Date(d + 'T12:00:00Z').toLocaleDateString('pt-BR', { weekday:'long', day:'numeric', month:'long', timeZone:'UTC' });
+const hojeDataCurta = d => d.slice(8, 10) + '/' + d.slice(5, 7);
+// sorteio com semente (FNV-1a + mulberry32): o mesmo texto dá a mesma sequência em qualquer aparelho
+function hojeRng(str){
+  let h = 2166136261; for (let i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  let a = h >>> 0;
+  return () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), a | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+const HOJE_TIPOS = [
+  { id:'relampago', nome:'Relâmpago' },
+  { id:'portador', nome:'Caça ao Selo' },
+  { id:'sobrevivencia', nome:'Sobrevivência' },
+  { id:'regra', nome:'A regra do mundo' },
+  { id:'problema', nome:'Problema' },
+];
+const HOJE_GRIM = ['tempestade', 'cinzas', 'arcano'];
+const HOJE_SEM_DAMA = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNB1KBNR w KQkq - 0 1';
+function hojeDesafio(day = hojeDia()){
+  const idx = hojeIdx(day), rng = hojeRng('desafio:' + day), tipo = HOJE_TIPOS[((idx % 5) + 5) % 5];
+  // o Problema percorre os problemas de mate dos mundos 2 a 8 em ordem; os outros sorteiam o rival
+  const w = tipo.id === 'problema' ? 2 + (((Math.floor(idx / 5)) % 7) + 7) % 7 : 2 + Math.floor(rng() * 7);
+  const m = CAMP_MUNDOS[w - 1], R = REINOS[m.reino];
+  const D = { day, idx, tipo:tipo.id, nomeTipo:tipo.nome, w, reino:m.reino, nomeReino:R.nome, arc:true, nivel:2, fen:null, limite:0, sobreviver:false,
+    enfase:null, grim:HOJE_GRIM[Math.floor(rng() * HOJE_GRIM.length)] };
+  if (tipo.id === 'relampago'){ D.limite = 25; D.obj = 'Vença por xeque-mate em até 25 lances.'; }
+  else if (tipo.id === 'portador') D.obj = 'Uma peça maior do rival guarda o Selo do Dia: capture essa peça e vença por xeque-mate. A aura dela pisca no mapinha a cada 10 lances.';
+  else if (tipo.id === 'sobrevivencia'){ D.fen = HOJE_SEM_DAMA; D.limite = 20; D.sobreviver = true; D.obj = 'Sem a Dama: aguente 20 lances (ou vença antes).'; }
+  else if (tipo.id === 'regra'){ D.nivel = 3; D.enfase = m.regraCarta || null; D.obj = `Vença o nível Mestre com a regra do mundo: ${m.regra}`; }
+  else { D.arc = false; D.nivel = 3; D.fen = m.problema.fen; D.limite = m.problema.n; D.obj = `Dê o xeque-mate em ${m.problema.n} lance${m.problema.n > 1 ? 's' : ''} a partir da posição pronta.`; }
+  D.titulo = `${tipo.nome} contra ${R.nome}`;
+  return D;
+}
+
+// missões: id → texto, meta, Ouro de Runa e faixa (1 fácil, 2 média, 3 difícil). Os valores repetem server/src/hoje.js
+const HOJE_MISSOES = {
+  roque:{ t:'Faça um roque', meta:1, ouro:10, n:1 },
+  cartas3:{ t:'Jogue 3 cartas no Modo Arcano', meta:3, ouro:10, n:1 },
+  capturas8:{ t:'Capture 8 peças do rival', meta:8, ouro:10, n:1 },
+  partida:{ t:'Termine uma partida (contra a IA ou online)', meta:1, ouro:10, n:1 },
+  vitoria_ia:{ t:'Vença uma partida contra a IA', meta:1, ouro:20, n:2 },
+  dama:{ t:'Capture a Dama do rival', meta:1, ouro:20, n:2 },
+  promover:{ t:'Promova um Peão', meta:1, ouro:20, n:2 },
+  estrela:{ t:'Ganhe uma estrela nova na Conquista dos Mundos', meta:1, ouro:20, n:2 },
+  cartas8:{ t:'Jogue 8 cartas no Modo Arcano', meta:8, ouro:20, n:2 },
+  desafio:{ t:'Vença o desafio do dia', meta:1, ouro:30, n:3 },
+  mate_rapido:{ t:'Dê xeque-mate em até 30 lances', meta:1, ouro:30, n:3 },
+  mestre:{ t:'Vença a IA no nível Mestre', meta:1, ouro:30, n:3 },
+  arcano_vitoria:{ t:'Vença uma partida do Modo Arcano contra a IA', meta:1, ouro:30, n:3 },
+};
+const HOJE_BAU = 25;
+function hojeMissoesDoDia(day = hojeDia()){
+  const rng = hojeRng('missoes:' + day), ids = Object.keys(HOJE_MISSOES);
+  return [1, 2, 3].map(n => { const l = ids.filter(id => HOJE_MISSOES[id].n === n); return l[Math.floor(rng() * l.length)]; });
+}
+
+const HOJE = { open:false, net:null, fimG:null, save:(() => {
+  try { const v = JSON.parse(localStorage.getItem(HOJE_KEY) || 'null'); if (v && v.d && Array.isArray(v.claims)) return v; } catch (e){}
+  return { d:{}, mis:null, claims:[], ouro:0, ouroConta:null };
+})() };
+function hojeSalvar(){
+  // guarda só os últimos 60 dias de desafio e as últimas 80 missões pagas
+  const dias = Object.keys(HOJE.save.d).sort();
+  for (const k of dias.slice(0, Math.max(0, dias.length - 60))) delete HOJE.save.d[k];
+  HOJE.save.claims = HOJE.save.claims.slice(-80);
+  try { localStorage.setItem(HOJE_KEY, JSON.stringify(HOJE.save)); } catch (e){}
+}
+const hojeOuro = () => Math.max(HOJE.save.ouro || 0, HOJE.save.ouroConta || 0);
+// dias seguidos com o desafio vencido, terminando hoje (ou ontem, se o de hoje ainda não saiu)
+function hojeSequencia(){
+  let n = 0, t = Date.now();
+  if (!(HOJE.save.d[hojeDia(t)] || {}).v) t -= 86400000;
+  while ((HOJE.save.d[hojeDia(t)] || {}).v){ n++; t -= 86400000; }
+  return n;
+}
+function hojeMis(){
+  const day = hojeDia();
+  if (!HOJE.save.mis || HOJE.save.mis.day !== day){ HOJE.save.mis = { day, ids:hojeMissoesDoDia(day), prog:{}, feitas:[] }; hojeSalvar(); }
+  return HOJE.save.mis;
+}
+// avisos em fila (várias missões podem fechar no mesmo lance)
+const HOJE_AV = [];
+function hojeAviso(t){ HOJE_AV.push(t); if (HOJE_AV.length === 1) hojeAvisoProx(); }
+function hojeAvisoProx(){ if (!HOJE_AV.length) return; onlineToast(HOJE_AV[0]); setTimeout(() => { HOJE_AV.shift(); hojeAvisoProx(); }, 3800); }
+function hojePagar(day, id, o){
+  HOJE.save.ouro = (HOJE.save.ouro || 0) + o;
+  HOJE.save.claims.push({ day, id, o, s:0 });
+}
+// soma progresso numa missão de hoje; quando completa, paga e, com as três, abre o baú
+function hojeConta(id, n = 1){
+  const M = hojeMis();
+  if (!M.ids.includes(id) || M.feitas.includes(id)) return;
+  const def = HOJE_MISSOES[id];
+  M.prog[id] = Math.min(def.meta, (M.prog[id] || 0) + n);
+  if (M.prog[id] >= def.meta){
+    M.feitas.push(id); hojePagar(M.day, id, def.ouro);
+    hojeAviso(`Missão cumprida: ${def.t} · +${def.ouro} Ouro de Runa`);
+    if (M.ids.every(x => M.feitas.includes(x)) && !M.feitas.includes('todas')){
+      M.feitas.push('todas'); hojePagar(M.day, 'todas', HOJE_BAU);
+      hojeAviso(`Baú do dia aberto: as três missões de hoje · +${HOJE_BAU} Ouro de Runa`);
+    }
+    hojeSalvar(); hojeSync(); hojeCard();
+  } else hojeSalvar();
+}
+const hojeCarta = () => { hojeConta('cartas3'); hojeConta('cartas8'); };
+// fim de uma partida (showEnd): conta as missões do ponto de vista de quem joga contra a IA ou online
+function hojeFimPartida(o){
+  if (!o || !G || HOJE.fimG === G || o.kind === 'abortada') return;
+  if (!['ai', 'online'].includes(cfg.mode) || !cfg.human || APR.on) return;
+  HOJE.fimG = G;
+  const h = cfg.human, hist = G.history({ verbose:true }), meus = hist.filter(x => x.color === h), ganhou = o.winner === h;
+  hojeConta('partida');
+  if (meus.some(x => /[kq]/.test(x.flags || ''))) hojeConta('roque');
+  const cap = meus.filter(x => x.captured).length; if (cap) hojeConta('capturas8', cap);
+  if (meus.some(x => x.captured === 'q')) hojeConta('dama');
+  if (meus.some(x => x.promotion)) hojeConta('promover');
+  // problema de mate (posição pronta, poucos lances) não conta como vitória contra a IA
+  const problema = !!(CAMP.run && CAMP.run.fen && !CAMP.run.sobreviver);
+  if (cfg.mode === 'ai' && ganhou && !problema){ hojeConta('vitoria_ia'); if (cfg.diff >= 3) hojeConta('mestre'); if (cfg.arc) hojeConta('arcano_vitoria'); }
+  if (ganhou && !problema && o.kind === 'mate' && meus.length <= 30) hojeConta('mate_rapido');
+}
+
+/* ---- servidor: sem sessão, só os totais do dia (sem criar convidado); o resultado do desafio cria a sessão de convidado ---- */
+async function hojeSync(){
+  if (!netLoad().token && !NET.token) return;
+  try {
+    if (!(await netReady())) return;
+    const lim = hojeIdx(hojeDia()) - 13;
+    const pend = HOJE.save.claims.filter(c => !c.s && hojeIdx(c.day) >= lim).map(c => ({ day:c.day, id:c.id }));
+    const r = await netFetch('/api/missoes', pend.length ? { body:{ claims:pend } } : {});
+    if (!r.ok || !r.j || !r.j.dias) return;
+    for (const c of HOJE.save.claims) if (!c.s && (r.j.dias[c.day] || []).includes(c.id)) c.s = 1;
+    // missões de hoje cumpridas noutro aparelho contam aqui também
+    const M = hojeMis();
+    for (const id of r.j.dias[M.day] || []) if (!M.feitas.includes(id)){ M.feitas.push(id); if (HOJE_MISSOES[id]) M.prog[id] = HOJE_MISSOES[id].meta; }
+    HOJE.save.ouroConta = r.j.ouro; hojeSalvar();
+    if (HOJE.open) hojeRender();
+  } catch (e){}
+}
+async function hojeTotais(){
+  try {
+    if (netLoad().token || NET.token){ if (!(await netReady())) return; }
+    else if (!NET.api) NET.api = netApi();
+    const r = await netFetch('/api/desafio?day=' + hojeDia());
+    if (r.ok && r.j && r.j.day){ HOJE.net = r.j; if (HOJE.open) hojeRender(); }
+  } catch (e){}
+}
+async function hojeEnviaDesafio(day, won, moves){
+  try {
+    if (!(await netReady())) return null;
+    const r = await netFetch('/api/desafio', { body:{ day, won, moves } });
+    if (!r.ok || !r.j || !r.j.day) return null;
+    HOJE.net = r.j; hojeSync();
+    if (HOJE.open) hojeRender();
+    return r.j;
+  } catch (e){ return null; }
+}
+const hojeTotaisTxt = N => !N ? '' : N.players
+  ? `Hoje: ${N.players} guardi${N.players > 1 ? 'ões tentaram' : 'ão tentou'} · ${N.winners || 0} venc${(N.winners || 0) === 1 ? 'eu' : 'eram'}${N.best ? ` · melhor: ${N.best} lance${N.best > 1 ? 's' : ''}` : ''}${N.rank ? ` · você está em ${N.rank}º` : ''}.`
+  : 'Ninguém tentou ainda hoje: seja o primeiro.';
+
+/* ---- tela ---- */
+function hojeCard(){
+  const t = $('hoje-card-t'), em = $('hoje-card-em'); if (!t || !em) return;
+  const D = hojeDesafio(), res = HOJE.save.d[D.day], seq = hojeSequencia();
+  t.textContent = `Hoje: ${D.titulo}. ${D.obj.split(':')[0].replace(/\.$/, '')}. Mais três missões que valem Ouro de Runa.`;
+  em.textContent = res && res.v ? 'Vencido hoje' : seq ? `Sequência: ${seq} dia${seq > 1 ? 's' : ''}` : 'Novo';
+  em.classList.toggle('feito', !!(res && res.v));
+}
+function hojeRender(){
+  const D = hojeDesafio(), m = CAMP_MUNDOS[D.w - 1], R = REINOS[m.reino], res = HOJE.save.d[D.day] || null, seq = hojeSequencia();
+  $('hoje-data').textContent = `${hojeDataTxt(D.day)} · ${seq ? `sequência de ${seq} dia${seq > 1 ? 's' : ''}` : 'comece uma sequência hoje'}`;
+  $('hoje-ouro').textContent = `${hojeOuro()} Ouro de Runa`;
+  const N = HOJE.net && HOJE.net.day === D.day ? HOJE.net : null, tot = hojeTotaisTxt(N);
+  const st = res ? (res.v ? `<b>Vencido</b>${res.lances ? ` em ${res.lances} lance${res.lances > 1 ? 's' : ''}` : ''} · ${res.tent} tentativa${res.tent > 1 ? 's' : ''}. Pode jogar de novo para melhorar.`
+    : `Ainda não vencido · ${res.tent} tentativa${res.tent > 1 ? 's' : ''}.`) : 'Ainda não jogado hoje.';
+  $('hoje-des').innerHTML = `<header class="camp-wh"><span class="camp-img big" style="background-image:url('${R.img}')"></span>
+    <div><small>${escHtml(D.nomeTipo)} · ${D.arc ? 'Modo Arcano' : 'Xadrez Puro'} · IA ${D.nivel === 3 ? 'Mestre' : 'Veterano'}</small><h3>${escHtml(R.nome)}</h3>
+    <p class="hoje-obj">${escHtml(D.obj)}</p>
+    <p class="camp-rule">Você joga com a Aurora, de Brancas${D.arc ? `, com o grimório ${escHtml((ARC.DECKS[D.grim] || {}).nome || D.grim)}` : ''}, na arena de ${escHtml(R.nome)}. O desafio é o mesmo para todos e muda à meia-noite (Brasília); vale a melhor tentativa do dia.</p>
+    <p class="hoje-res">${st}</p>
+    ${tot ? `<p class="camp-note">${escHtml(tot)}</p>` : ''}
+    <button type="button" class="btn-main" id="hoje-go">${res ? (res.v ? 'Jogar de novo' : 'Tentar de novo') : 'Jogar o desafio'}</button></div></header>`;
+  $('hoje-go').addEventListener('click', () => { audio(); hojeClose(false); hojeStart(); });
+  const M = hojeMis();
+  $('hoje-mis').innerHTML = M.ids.map(id => {
+    const d = HOJE_MISSOES[id], f = M.feitas.includes(id), p = f ? d.meta : Math.min(d.meta, M.prog[id] || 0);
+    return `<li class="${f ? 'hoje-feita' : ''}"><div><b>${escHtml(d.t)}</b>
+      <span class="hoje-bar" role="progressbar" aria-label="${escHtml(d.t)}" aria-valuemin="0" aria-valuemax="${d.meta}" aria-valuenow="${p}"><i style="width:${Math.round(p / d.meta * 100)}%"></i></span>
+      <span class="camp-obj">${f ? 'Cumprida' : `${p} de ${d.meta}`} · ${['', 'fácil', 'média', 'difícil'][d.n]}</span></div><span class="hoje-premio">${f ? '✓ ' : ''}+${d.ouro}</span></li>`;
+  }).join('') + `<li class="${M.feitas.includes('todas') ? 'hoje-feita' : ''}"><div><b>Baú do dia</b><span class="camp-obj">Cumpra as três missões de hoje</span></div><span class="hoje-premio">${M.feitas.includes('todas') ? '✓ ' : ''}+${HOJE_BAU}</span></li>`;
+  $('hoje-mis-nota').textContent = 'As missões contam nas partidas contra a IA (Modo Padrão, Arcano, campanha e desafio) e nas partidas online, e mudam à meia-noite. O Ouro de Runa fica guardado para a loja de visuais, que chega na próxima fase do jogo.'
+    + (netLoad().token || NET.token ? ' O saldo também fica na sua sessão online.' : ' Fica neste navegador; ao jogar online, o saldo passa a valer na sua sessão.');
+}
+function hojeOpen(){
+  HOJE.open = true;
+  if (!TITLE.open) openTitle();
+  $('title').hidden = true;
+  hojeRender();
+  $('hoje').hidden = false;
+  hojeTotais(); hojeSync();
+  setTimeout(() => { const b = $('hoje-go'); if (b) b.focus(); }, 30);
+}
+function hojeClose(toMenu){
+  HOJE.open = false;
+  $('hoje').hidden = true;
+  if (toMenu){ $('title').hidden = false; showSetup(null); hojeCard(); }
+}
+$('hoje-back').addEventListener('click', () => { audio(); hojeClose(true); });
+// Esc fecha a tela do dia (no documento: os totais do servidor redesenham a tela e o foco pode cair fora dela)
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('hoje').hidden){ e.preventDefault(); e.stopImmediatePropagation(); hojeClose(true); } }, true);
+
+// começa o desafio: Aurora (Brancas) contra o rival do dia, na arena dele, com as regras de fase da campanha
+function hojeStart(day){
+  const D = hojeDesafio(day || hojeDia()), m = CAMP_MUNDOS[D.w - 1];
+  arcExit(); aprExit(); leaveSpec();
+  KINGDOM.w = 'aurora'; KINGDOM.b = m.reino; kingdomSave(); kingdomNames(); kingdomLoad(m.reino);
+  setArena(m.arena);
+  // p = 6 faz o Portador ser uma peça maior e as mensagens falarem do Selo
+  CAMP.run = { w:D.w, p:D.tipo === 'portador' ? 6 : 0, fen:D.fen, limite:D.limite, sobreviver:D.sobreviver, portador:null, capturado:false, hintAt:10, nomeCarta:'o Selo do Dia', desafio:D };
+  Object.assign(cfg, { mode:'ai', human:'w', diff:D.nivel, clock:'none', undoLeft:0, paused:false, campFen:D.fen });
+  const dele = m.n === 8 || !m.cartas.length ? campCartasAte(7) : m.cartas;
+  if (D.arc){ const decks = { w:D.grim, b:campDeck(dele, D.enfase) }; Object.assign(cfg, { arc:true, arcDecks:decks, arcNomes:{ decks, w:null, b:`o grimório de ${REINOS[m.reino].nome}` } }); }
+  $('mode').value = 'ai';
+  clockStart();
+  closeTitle();
+  setFlip(false);
+  if (D.arc){ if (AC) for (const id of ARC_SFX) loadOne(id); arcNewGame(); }
+  else newGame();
+  syncViewUI();
+  cfg.campFen = null;
+  if (D.tipo === 'portador') campPickPortador(); else { CAMP.run.portador = null; CAMP.run.capturado = true; }
+  const res = HOJE.save.d[D.day] || (HOJE.save.d[D.day] = { v:0, lances:null, tent:0 });
+  res.tent++; hojeSalvar();
+  pushLog(`<b>Desafio do dia</b> · ${escHtml(D.titulo)}. ${escHtml(D.obj)}`);
+  campCartela(`Desafio do dia · ${hojeDataCurta(D.day)}`, D.titulo, D.obj);
+  onlineToast(`Desafio do dia · ${D.nomeTipo}${D.sobreviver ? ' · aguente 20 lances' : D.limite ? (D.tipo === 'problema' ? ` · mate em ${D.limite}` : ` · até ${D.limite} lances`) : ''}`);
+}
+// fim do desafio (chamado pelo campEnd): resultado, sequência, missão e o total do dia no servidor
+function hojeFim(o, r){
+  const D = r.desafio, hist = G.history ? G.history({ verbose:true }) : [], meus = hist.filter(x => x.color === cfg.human).length;
+  const ganhou = !!o.winner && o.winner === cfg.human;
+  const venceu = D.tipo === 'sobrevivencia' ? ganhou && (o.kind === 'mate' || o.kind === 'campanha')
+    : D.tipo === 'portador' ? ganhou && o.kind === 'mate' && r.capturado
+    : ganhou && o.kind === 'mate';
+  const res = HOJE.save.d[D.day] || (HOJE.save.d[D.day] = { v:0, lances:null, tent:1 });
+  if (venceu){ res.v = 1; if (!res.lances || meus < res.lances) res.lances = meus; }
+  hojeSalvar();
+  if (venceu) hojeConta('desafio');
+  const seq = hojeSequencia();
+  const motivo = venceu ? (o.kind === 'campanha' ? `Você aguentou ${D.limite} lances sem a Dama.` : `Xeque-mate em ${meus} lance${meus > 1 ? 's' : ''}.`)
+    : o.kind === 'campanha' ? (D.tipo === 'problema' ? `O mate não saiu em ${D.limite} lance${D.limite > 1 ? 's' : ''}.` : `Os ${D.limite} lances acabaram sem o xeque-mate.`)
+    : D.tipo === 'portador' && ganhou ? 'Você venceu, mas a peça que guardava o Selo do Dia não foi capturada.'
+    : ganhou ? 'A vitória não foi por xeque-mate.' : 'O rival venceu desta vez.';
+  const fim = venceu ? (seq > 1 ? `Sequência: ${seq} dias seguidos.` : 'Sequência: 1 dia. Volte amanhã para mantê-la.') : 'Tente de novo: vale a melhor tentativa do dia.';
+  $('end-title').textContent = venceu ? 'Desafio vencido!' : 'Desafio perdido';
+  $('end-title').style.color = venceu ? 'var(--ember)' : 'var(--blood)';
+  $('end-text').textContent = `${D.titulo}. ${motivo} ${fim}`;
+  $('again').textContent = venceu ? 'Jogar de novo' : 'Tentar de novo';
+  $('camp-endmap').textContent = 'Desafio e missões'; $('camp-endmap').hidden = false;
+  $('camp-endnext').hidden = true;
+  // o servidor só aceita o desafio de hoje e o de ontem
+  const hj = hojeDia(), ont = hojeDia(Date.now() - 86400000);
+  if (D.day === hj || D.day === ont) hojeEnviaDesafio(D.day, venceu, venceu ? meus : null).then(j => {
+    if (!j || CAMP.run !== r) return;
+    const t = hojeTotaisTxt(j); if (t) $('end-text').textContent = `${D.titulo}. ${motivo} ${fim} ${t}`;
+  });
+}
+hojeCard();
+// testes: ?dbg na URL expõe o gerador e os atalhos do dia
+if (new URLSearchParams(location.search).has('dbg')) window.HOJEDBG = { desafio:d => hojeDesafio(d), missoes:d => hojeMissoesDoDia(d), start:d => hojeStart(d), open:() => hojeOpen(), save:() => HOJE.save, conta:(id, n) => hojeConta(id, n), seq:() => hojeSequencia(), hist:() => G && G.history({ verbose:true }).map(x => x.san), over:() => S && S.over, cfg:() => ({ mode:cfg.mode, arc:cfg.arc, diff:cfg.diff, decks:cfg.arcDecks, reinos:[KINGDOM.w, KINGDOM.b] }), fim:o => hojeFimPartida(o), run:() => CAMP.run && { tipo:CAMP.run.desafio && CAMP.run.desafio.tipo, capturado:CAMP.run.capturado, portador:campPortadorCasa() } };
+
+/* ---------- Grimório próprio (Fase 2 do online) ----------
+   O jogador monta até 3 grimórios de 20 cartas (até 2 cópias de cada) entre as cartas jogáveis do Modo Arcano e escolhe
+   um deles no lugar dos grimórios prontos, nas partidas do Modo Arcano deste aparelho (a dois, contra a IA ou assistindo).
+   A ranqueada e as partidas online continuam com os três grimórios prontos (equilíbrio igual para todos). */
+const GRIM_KEY = 'arcane-chess:grimorios', GRIM_N = 20, GRIM_MAX = 2, GRIM_SLOTS = 3;
+const GRIM_CARTAS = ARC_CATALOG.filter(c => c.tipo !== 'artefato' && ARC.implemented(c.id))
+  .sort((a, b) => a.custo - b.custo || a.nome.localeCompare(b.nome, 'pt-BR')).map(c => c.id);
+const GRIM = { open:false, slot:0, cartas:[], save:(() => {
+  try { const v = JSON.parse(localStorage.getItem(GRIM_KEY) || 'null'); if (v && Array.isArray(v.slots)) return v; } catch (e){}
+  return { slots:[null, null, null] };
+})() };
+const grimConta = l => { const n = {}; for (const id of l) n[id] = (n[id] || 0) + 1; return n; };
+// grimório válido: 20 cartas jogáveis, até 2 de cada (o que vier quebrado do armazenamento não entra na partida)
+const grimValido = l => Array.isArray(l) && l.length === GRIM_N && l.every(id => GRIM_CARTAS.includes(id)) && Object.values(grimConta(l)).every(n => n <= GRIM_MAX);
+// valor dos seletores de grimório ("tempestade" ou "meu:0") → o que o motor recebe (nome do pronto ou lista de cartas)
+function grimDeck(v){
+  const m = /^meu:(\d)$/.exec(v || '');
+  if (!m) return ARC.DECKS[v] ? v : 'tempestade';
+  const g = GRIM.save.slots[+m[1]];
+  return g && grimValido(g.cartas) ? g.cartas.slice() : 'tempestade';
+}
+const grimNome = v => { const m = /^meu:(\d)$/.exec(v || ''), g = m && GRIM.save.slots[+m[1]]; return g ? g.nome : null; };
+// os seletores do Modo Arcano ganham os grimórios salvos
+function grimSelects(){
+  for (const id of ['a-deck-w', 'a-deck-b']){
+    const sel = $(id), v = sel.value;
+    for (const o of [...sel.querySelectorAll('option[value^="meu:"]')]) o.remove();
+    GRIM.save.slots.forEach((g, i) => { if (g && grimValido(g.cartas)){ const o = document.createElement('option'); o.value = 'meu:' + i; o.textContent = `Meu: ${g.nome}`; sel.appendChild(o); } });
+    sel.value = [...sel.options].some(o => o.value === v) ? v : sel.options[0].value;
+  }
+}
+function grimRender(){
+  const n = GRIM.cartas.length, cont = grimConta(GRIM.cartas);
+  $('grim-count').textContent = `${n}/${GRIM_N} cartas`;
+  $('grim-count').classList.toggle('cheio', n === GRIM_N);
+  $('grim-slots').innerHTML = GRIM.save.slots.map((g, i) => `<button type="button" role="tab" aria-selected="${i === GRIM.slot}" data-slot="${i}">${g ? escHtml(g.nome) : `Grimório ${i + 1}`}${g ? '' : ' <small>(vazio)</small>'}</button>`).join('');
+  $('grim-cartas').innerHTML = GRIM_CARTAS.map(id => {
+    const d = arcCard(id), T = ARC_TYPE[d.tipo] || ARC_TYPE.feitico, R = arcRole(d), q = cont[id] || 0;
+    return `<li class="grim-card${q ? ' on' : ''}" style="--tc:${T[1]}; --tc2:${T[2]}">
+      <span class="grim-art"><img alt="" loading="lazy" src="assets/cards/web/${id}.jpg"><span class="grim-cost" aria-hidden="true">${d.custo}</span></span>
+      <div class="grim-txt"><b>${escHtml(d.nome)}</b><small>${T[0]} · ${R[0]} · custa ${d.custo}</small><p title="${escHtml(d.efeito)}">${escHtml(d.efeito)}</p></div>
+      <div class="grim-qty"><button type="button" data-tira="${id}" aria-label="Tirar ${escHtml(d.nome)}"${q ? '' : ' disabled'}>−</button><span aria-label="${q} no grimório">×${q}</span><button type="button" data-poe="${id}" aria-label="Pôr ${escHtml(d.nome)}"${q >= GRIM_MAX || n >= GRIM_N ? ' disabled' : ''}>+</button></div></li>`;
+  }).join('');
+  for (const img of $('grim-cartas').querySelectorAll('img')) img.addEventListener('error', e => e.target.remove());
+}
+function grimMsg(t){ $('grim-msg').textContent = t; }
+function grimCarrega(i){
+  GRIM.slot = i; const g = GRIM.save.slots[i];
+  GRIM.cartas = g ? g.cartas.slice() : [];
+  $('grim-nome').value = g ? g.nome : `Grimório ${i + 1}`;
+  grimMsg(g ? 'Mexa nas cartas e salve para trocar este grimório.' : 'Escolha 20 cartas, até 2 de cada. Ou comece de um grimório pronto.');
+  grimRender();
+}
+function grimOpen(){
+  GRIM.open = true;
+  grimCarrega(GRIM.slot);
+  $('grim').hidden = false;
+  setTimeout(() => $('grim-nome').focus(), 30);
+}
+function grimClose(){
+  GRIM.open = false; $('grim').hidden = true;
+  grimSelects();
+  const b = $('a-grim'); if (b && !b.closest('[hidden]')) b.focus();
+}
+$('grim-back').addEventListener('click', () => { audio(); grimClose(); });
+// Esc fecha só esta tela (captura: os outros atalhos de Esc, como o do menu, não recebem a mesma tecla)
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('grim').hidden){ e.preventDefault(); e.stopImmediatePropagation(); grimClose(); } }, true);
+$('grim-slots').addEventListener('click', e => { const b = e.target.closest('[data-slot]'); if (!b) return; audio(); grimCarrega(+b.dataset.slot); });
+$('grim-cartas').addEventListener('click', e => {
+  const p = e.target.closest('[data-poe]'), t = e.target.closest('[data-tira]');
+  if (p){ const id = p.dataset.poe; if (GRIM.cartas.length < GRIM_N && (grimConta(GRIM.cartas)[id] || 0) < GRIM_MAX){ GRIM.cartas.push(id); grimMsg(GRIM.cartas.length === GRIM_N ? 'Grimório completo: 20 cartas. Dê um nome e salve.' : ''); } }
+  else if (t){ const i = GRIM.cartas.lastIndexOf(t.dataset.tira); if (i >= 0) GRIM.cartas.splice(i, 1); grimMsg(''); }
+  else return;
+  audio();
+  // o foco fica no mesmo botão da carta (ou no outro, se este travou: 2 cópias, 20 cartas ou nenhuma)
+  const id = p ? p.dataset.poe : t.dataset.tira, k = p ? 'poe' : 'tira';
+  grimRender();
+  const L = $('grim-cartas'), a = L.querySelector(`[data-${k}="${id}"]`), b = L.querySelector(`[data-${k === 'poe' ? 'tira' : 'poe'}="${id}"]`);
+  const f = a && !a.disabled ? a : b && !b.disabled ? b : null; if (f) f.focus();
+});
+$('grim-base').addEventListener('change', () => {
+  const k = $('grim-base').value; if (!ARC.DECKS[k]) return;
+  audio(); GRIM.cartas = ARC.DECKS[k].cartas.filter(id => GRIM_CARTAS.includes(id)).slice(0, GRIM_N);
+  if (/^Grimório \d$/.test($('grim-nome').value)) $('grim-nome').value = `Meu ${ARC.DECKS[k].nome}`;
+  $('grim-base').value = '';
+  grimMsg(`Começou do grimório ${ARC.DECKS[k].nome}: troque as cartas que quiser e salve.`); grimRender();
+});
+$('grim-limpar').addEventListener('click', () => { audio(); GRIM.cartas = []; grimMsg('Grimório vazio. Escolha 20 cartas.'); grimRender(); });
+$('grim-apagar').addEventListener('click', () => {
+  audio(); if (!GRIM.save.slots[GRIM.slot]) { grimMsg('Este espaço já está vazio.'); return; }
+  GRIM.save.slots[GRIM.slot] = null; try { localStorage.setItem(GRIM_KEY, JSON.stringify(GRIM.save)); } catch (e){}
+  grimCarrega(GRIM.slot); grimMsg('Grimório apagado deste aparelho.');
+});
+$('grim-salvar').addEventListener('click', () => {
+  audio();
+  const n = GRIM.cartas.length;
+  if (n !== GRIM_N){ grimMsg(`Faltam ${GRIM_N - n} carta${GRIM_N - n > 1 ? 's' : ''} para salvar: o grimório tem 20.`); return; }
+  const nome = $('grim-nome').value.trim().replace(/\s+/g, ' ').slice(0, 20) || `Grimório ${GRIM.slot + 1}`;
+  GRIM.save.slots[GRIM.slot] = { nome, cartas:GRIM.cartas.slice() };
+  try { localStorage.setItem(GRIM_KEY, JSON.stringify(GRIM.save)); } catch (e){}
+  grimSelects(); grimRender();
+  grimMsg(`"${nome}" salvo. Escolha "Meu: ${nome}" em Grimório das Brancas ou das Negras.`);
+});
+$('a-grim').addEventListener('click', () => { audio(); grimOpen(); });
+grimSelects();
+if (new URLSearchParams(location.search).has('dbg')) window.GRIMDBG = { cartas:() => GRIM_CARTAS.slice(), deck:v => grimDeck(v), save:() => GRIM.save, cfg:() => ({ decks:cfg.arcDecks, nomes:cfg.arcNomes && { w:cfg.arcNomes.w, b:cfg.arcNomes.b } }), sdecks:() => G && G.s && G.s.arc && { w:G.s.arc.decks.w, b:G.s.arc.decks.b } };
 
 /* ---------- Modo Aprendiz ----------
    Lições roteirizadas sobre posições prontas (a Legião não joga sozinha, a não ser no mate em dois) e uma partida
@@ -24584,6 +25072,18 @@ function onlineRenderMe(){
   onlineRenderAcct();
   const R = NET.ratings, one = (r, n) => r ? `<span>${n} <em>${r.r}${r.provisional ? '?' : ''}</em> · ${netEsc(r.leagueName)}</span>` : '';
   $('on-rating').innerHTML = R ? one(R.xadrez, 'Xadrez Puro') + one(R.arcano, 'Arcano') : '—';
+  onlineSeason();
+}
+// temporada da ranqueada: 8 semanas; no fim o servidor guarda o pódio e cada nota anda metade do caminho de volta a 1500
+async function onlineSeason(){
+  const el = $('on-season');
+  try {
+    if (!NET.season || Date.now() - NET.season.at > 10 * 60e3){ const r = await netFetch('/api/season'); if (!r.ok || !r.j || !r.j.n) return; NET.season = { ...r.j, at:Date.now() }; }
+    const T = NET.season, d = T.days_left, fimTxt = new Date(T.end - 3 * 3600e3 - 1).toISOString().slice(0, 10).split('-').reverse().slice(0, 2).join('/');
+    const pod = T.previous && [...(T.previous.xadrez || []).slice(0, 1).map(x => `Xadrez Puro: ${netEsc(x.name)}`), ...(T.previous.arcano || []).slice(0, 1).map(x => `Arcano: ${netEsc(x.name)}`)];
+    el.innerHTML = `<b>Temporada ${T.n}</b> da ranqueada · ${d <= 1 ? 'termina hoje' : `termina em ${d} dias`} (último dia: ${fimTxt}). No fim, o pódio fica guardado e cada nota volta metade do caminho até 1500.${pod && pod.length ? ` Campeões da temporada ${T.previous.n}: ${pod.join(' · ')}.` : ''}`;
+    el.hidden = false;
+  } catch (e){}
 }
 function onlineTab(k){
   for (const [t, id] of [['q', 'on-tab-q'], ['l', 'on-tab-l'], ['p', 'on-tab-p']]) $(id).setAttribute('aria-selected', String(k === t));
@@ -24680,7 +25180,7 @@ function onlineHash(){
   // links das páginas do site: #modo=arcano|online|espectador abre o menu já no modo (valores desconhecidos são ignorados);
   // uma partida em andamento não se perde (o menu mostra "Voltar à partida")
   const md = location.hash.match(/^#modo=([a-z]+)$/);
-  if (md){ if (md[1] === 'campanha'){ campOpen(); return; } const id = { arcano:'arcano', online:'online', espectador:'spec' }[md[1]]; if (id){ if (!TITLE.open) openTitle(); showSetup(id); } return; }
+  if (md){ if (md[1] === 'campanha'){ campOpen(); return; } if (md[1] === 'desafio'){ hojeOpen(); return; } const id = { arcano:'arcano', online:'online', espectador:'spec' }[md[1]]; if (id){ if (!TITLE.open) openTitle(); showSetup(id); } return; }
   const lg = location.hash.match(/^#login=([A-Za-z0-9_-]{16,64})$/);
   if (lg){ onlineLoginReturn(lg[1]); return; }
   const le = location.hash.match(/^#login-erro=([a-z]+)$/);

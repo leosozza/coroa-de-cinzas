@@ -59,3 +59,11 @@ Durable Objects com SQLite e D1 cabem no plano gratuito. `DEV_TC`, `RECONNECT_MS
 - `GET /api/replay/:id` → `{ mode, seed, decks, actions, moves, players, result, reason, rules, rulesNow, delta }` (só partidas terminadas). Para reproduzir: `ARC.create({seed, decks, oracle:'previsto'})` (ou `{seed, pure:true}`) e `ARC.apply` em cada ação.
 - Migração nova: `migrations/0003_replays.sql` (colunas em `games`: seed, deck_w, deck_b, actions, rules, w_name, b_name, w_delta, b_delta; índice por data). Aplicar antes do deploy: `npx wrangler@4 d1 migrations apply arcane-chess --remote` (sem ela, o código novo não consegue gravar as partidas).
 - Testes: `node test/fase2.mjs` (local). O `test/smoke.mjs` agora confere o replay e o perfil da partida por link e pareia dois na fila casual do Arcano; rode depois da migração 0003 e do deploy.
+
+## Fase 2 (c): desafio do dia, missões e temporadas
+- `GET /api/desafio?day=AAAA-MM-DD` (sessão opcional) → `{ day, players, winners, best, mine:{won, moves, tries}, rank }`. `POST /api/desafio {day, won, moves}` (com sessão) guarda a melhor tentativa; só hoje ou ontem (horário de Brasília).
+- `GET /api/missoes` e `POST /api/missoes {claims:[{day, id}]}` (com sessão) → `{ ouro, dias:{dia:[ids]} }`: só soma, no máximo 4 por dia, 14 dias para trás, ids de `MISSOES` em `src/hoje.js` (os valores repetem os do jogo).
+- `GET /api/season` → `{ n, start, end, now, days_left, previous:{n, xadrez:[top3], arcano:[top3]} }`. `GET /api/leaderboard` traz `season` e lista só quem jogou ranqueada na temporada; `?season=n` de uma que acabou devolve o ranking final guardado. `GET /api/config` traz `season`.
+- Fechamento da temporada (`src/seasons.js`): gatilho diário `crons = ["5 3 * * *"]` no `wrangler.toml` e também antes de cada ranqueada e de cada consulta; a linha `season` da tabela `kv` é a trava (fecha uma vez só).
+- Migração `migrations/0006_fase2c.sql` (só cria tabelas: `daily_challenge`, `daily_claims`, `season_results`, `kv`). O convidado fundido numa conta leva desafio e missões (`mergeGuest` em `src/oauth.js`).
+- Testes locais: `node test/fase2c.mjs` (29 verificações, `DEV_AUTH=1`) e `bash test/temporada.sh` (fecha uma temporada no banco **local**: pódio, redução das notas e trava).

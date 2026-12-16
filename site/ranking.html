@@ -20,6 +20,8 @@
 <script src="assets/site.js" defer></script>
 <style>
 .section--stats { padding: 2rem 0 1.5rem; }
+.season-line { text-align:center; color:var(--ash); font-size:.95rem; margin:.2rem auto 1.2rem; max-width:640px; }
+.season-line b { color:var(--ember); font-family:var(--f-engrave); }
 .stats-row { display:flex; flex-wrap:wrap; gap:1rem; justify-content:center; }
 .stat-card { flex:1 1 150px; max-width:200px; background:var(--stone); border:1px solid var(--line); border-radius:var(--radius); padding:1.1rem 1rem; text-align:center; }
 .stat-num { display:block; font-family:var(--f-engrave); font-size:2rem; font-weight:700; color:var(--ember); line-height:1.1; }
@@ -83,9 +85,10 @@
           <button class="tab" type="button" role="tab" id="tab-arcano" aria-controls="painel" aria-selected="false" data-pool="arcano" tabindex="-1">Arcano</button>
         </div>
       </div>
+      <p class="season-line" id="temporada" hidden></p>
       <div id="minha" hidden></div>
       <div id="painel" role="tabpanel" aria-labelledby="tab-xadrez" tabindex="0"></div>
-      <p class="note">O ranking mostra até 50 contas com a nota já firme (incerteza ≤ 110). Convidados jogam ranqueadas, mas só aparecem aqui depois de criar uma conta.</p>
+      <p class="note">O ranking da temporada mostra até 50 contas que jogaram ranqueada nela. Cada temporada dura 8 semanas; no fim, o pódio fica guardado e cada nota volta metade do caminho até 1500. Convidados jogam ranqueadas, mas só aparecem aqui depois de criar uma conta.</p>
     </div>
   </section>
 
@@ -158,6 +161,12 @@ document.addEventListener('DOMContentLoaded', () => {
         <button class="btn btn--primary" type="button" id="retry">Tentar de novo</button></div>`;
       $('#retry').addEventListener('click', load);
       return;
+    }
+    const T = r.j.season;
+    if (T){
+      const fim = new Date(T.end - 3 * 3600e3 - 1).toISOString().slice(0, 10).split('-').reverse().slice(0, 2).join('/');
+      $('#temporada').innerHTML = `<b>Temporada ${T.n}</b> · ${T.final ? 'ranking final' : T.days_left <= 1 ? 'termina hoje' : `termina em ${T.days_left} dias (último dia: ${fim})`}`;
+      $('#temporada').hidden = false;
     }
     const top = r.j.top || [];
     if (!top.length){ painel.innerHTML = AC.emptyRankHTML(false); AC.wireLinks(); return; }

@@ -17,6 +17,9 @@
 //   GET  /api/auth/:provedor/callback             volta do provedor -> página do jogo #login=<código>
 //   POST /api/auth/exchange { code }              -> { token, user }
 //   POST /api/me/birth     (Bearer) { birth:'AAAA-MM-DD' }
+//   GET|POST /api/desafio   desafio do dia (resultado da conta, total do dia)        · veja src/hoje.js
+//   GET|POST /api/missoes   missões cumpridas e saldo de Ouro de Runa                · veja src/hoje.js
+//   GET  /api/season        temporada em curso (número, início, fim, dias) e o pódio da anterior · veja src/seasons.js
 import { GameRoom, TC } from './room.js';
 import { Matchmaker, QUEUES, QUEUE_RE } from './queue.js';
 import { DECK_IDS, RULES } from './engine.js';
@@ -24,9 +27,11 @@ import { signToken, verifyToken, bearer, randomId } from './auth.js';
 import { publicRating } from './ratings.js';
 import { enabled as authProviders, startLogin, callback as authCallback, fakeAuthorize, exchangeLogin } from './oauth.js';
 import { LEAGUES, GRANDMASTER, PROVISIONAL_RD } from './glicko2.js';
+import { desafio, missoes } from './hoje.js';
+import { ensureSeason, seasonAt, seasonWindow, seasonInfo, seasonFrom } from './seasons.js';
 export { GameRoom, Matchmaker };
 
-const VERSION = 'fase2-b';
+const VERSION = 'fase2-c';
 function cors(req, env){
   const origin = req.headers.get('Origin') || '';
   const allowed = (env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
@@ -138,6 +143,18 @@ export default {
         return json(req, env, out);
       }
 
+      // desafio do dia e missões (Fase 2): o GET do desafio funciona sem sessão (só os totais do dia)
+      if (p === '/api/desafio' || p === '/api/missoes'){
+        if (!env.DB) return json(req, env, { err:'Servidor sem banco.' }, 500);
+        const u = await auth(req, env), b = req.method === 'POST' ? await body(req) : {};
+        const r = p === '/api/desafio' ? await desafio(env.DB, u && u.uid, req.method, b, url.searchParams) : await missoes(env.DB, u && u.uid, req.method, b);
+        return json(req, env, r.body, r.status);
+      }
+      if (p === '/api/season'){
+        if (env.DB) await ensureSeason(env.DB);
+        return json(req, env, await seasonInfo(env.DB));
+      }
+
       if (p === '/api/rooms' && req.method === 'POST'){
         const u = await auth(req, env);
         if (!u) return json(req, env, { err:'Entre como convidado primeiro.' }, 401);
@@ -174,8 +191,18 @@ export default {
         const want = url.searchParams.get('mode') || url.searchParams.get('pool');
         const pool = want === 'arcano' ? 'arcano' : 'xadrez';
         const limit = Math.max(1, Math.min(100, parseInt(url.searchParams.get('limit'), 10) || 50));
-        const rows = env.DB ? (await env.DB.prepare("SELECT users.id AS id, users.name AS name, ratings.r AS r, ratings.rd AS rd, ratings.games AS games FROM ratings JOIN users ON users.id = ratings.user_id WHERE pool = ? AND ratings.games > 0 AND users.kind = 'account' AND users.deleted = 0 ORDER BY r DESC LIMIT ?").bind(pool, limit).all()).results : [];
-        return json(req, env, { mode:pool, pool, limit, top:rows.map((x, i) => ({ rank:i + 1, id:x.id, name:x.name, rating:Math.round(x.r), r:Math.round(x.r), rd:Math.round(x.rd), games:x.games, provisional:x.rd > PROVISIONAL_RD })) });
+        // temporada em curso: só quem jogou ranqueada nela (a nota é a de agora). ?season=n de uma que acabou: o ranking final guardado
+        const cur = env.DB ? await ensureSeason(env.DB) : seasonAt().n, want_s = parseInt(url.searchParams.get('season'), 10);
+        if (env.DB && want_s >= 1 && want_s < cur){
+          const old = (await env.DB.prepare('SELECT sr.rank, sr.r, sr.rd, sr.games, users.id AS id, users.name AS name FROM season_results sr JOIN users ON users.id = sr.user_id WHERE sr.season = ? AND sr.pool = ? ORDER BY sr.rank LIMIT ?').bind(want_s, pool, limit).all()).results;
+          return json(req, env, { mode:pool, pool, limit, season:{ ...seasonWindow(want_s), final:true }, top:old.map(x => ({ rank:x.rank, id:x.id, name:x.name, rating:Math.round(x.r), r:Math.round(x.r), rd:Math.round(x.rd), games:x.games, provisional:x.rd > PROVISIONAL_RD })) });
+        }
+        const sw = seasonWindow(cur);
+        const rows = env.DB ? (await env.DB.prepare(`SELECT users.id AS id, users.name AS name, ratings.r AS r, ratings.rd AS rd, ratings.games AS games FROM ratings JOIN users ON users.id = ratings.user_id
+          WHERE pool = ?1 AND ratings.games > 0 AND users.kind = 'account' AND users.deleted = 0
+            AND EXISTS (SELECT 1 FROM games g WHERE g.ranked = 1 AND g.mode = ?1 AND g.ended >= ?2 AND (g.white = users.id OR g.black = users.id) AND g.result IN ('1-0', '0-1', '1/2-1/2'))
+          ORDER BY r DESC LIMIT ?3`).bind(pool, seasonFrom(cur), limit).all()).results : [];
+        return json(req, env, { mode:pool, pool, limit, season:{ ...sw, final:false, days_left:Math.max(0, Math.ceil((sw.end - Date.now()) / 86400000)) }, top:rows.map((x, i) => ({ rank:i + 1, id:x.id, name:x.name, rating:Math.round(x.r), r:Math.round(x.r), rd:Math.round(x.rd), games:x.games, provisional:x.rd > PROVISIONAL_RD })) });
       }
 
       // contador anônimo por dia (sem dado pessoal): visitas do site/jogo e partidas contra a IA de reserva da fila
@@ -201,7 +228,7 @@ export default {
         return json(req, env, { ok:true, visits:k.visit?.n || 0, visits_today:k.visit?.today || 0, players:u?.n || 0, accounts:u?.accts || 0, games:g?.n || 0, ai_games:k.ai_game?.n || 0 });
       }
 
-      if (p === '/api/config') return json(req, env, { tc:Object.keys(TC), queues:QUEUES, decks:DECK_IDS, rules:RULES, leagues:LEAGUES, grandmaster:GRANDMASTER, provisionalRd:PROVISIONAL_RD });
+      if (p === '/api/config') return json(req, env, { tc:Object.keys(TC), queues:QUEUES, decks:DECK_IDS, rules:RULES, leagues:LEAGUES, grandmaster:GRANDMASTER, provisionalRd:PROVISIONAL_RD, season:seasonAt() });
 
       const pf = p.match(/^\/api\/profile\/([A-Za-z0-9_]{3,40})$/);
       if (pf){
@@ -250,5 +277,9 @@ export default {
       console.log('erro', e.stack || e.message);
       return json(req, env, { err:'Erro no servidor.' }, 500);
     }
+  },
+  // gatilho diário (wrangler.toml, [triggers]): fecha a temporada que acabou mesmo sem ninguém jogando
+  async scheduled(event, env, ctx){
+    if (env.DB) ctx.waitUntil(ensureSeason(env.DB).catch(e => console.log('temporada', e.stack || e.message)));
   },
 };

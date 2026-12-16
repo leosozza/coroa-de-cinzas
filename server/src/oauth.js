@@ -120,6 +120,14 @@ export async function mergeGuest(db, guestId, accountId){
   st.push(db.prepare('INSERT OR IGNORE INTO campaign_items (user_id, kind, item, created) SELECT ?, kind, item, created FROM campaign_items WHERE user_id = ?').bind(accountId, guestId));
   st.push(db.prepare('DELETE FROM campaign_progress WHERE user_id = ?').bind(guestId));
   st.push(db.prepare('DELETE FROM campaign_items WHERE user_id = ?').bind(guestId));
+  // desafio do dia: fica a melhor tentativa de cada dia; missões cumpridas entram no saldo da conta
+  st.push(db.prepare(`INSERT INTO daily_challenge (user_id, day, won, moves, tries, updated) SELECT ?, day, won, moves, tries, updated FROM daily_challenge WHERE user_id = ?
+    ON CONFLICT(user_id, day) DO UPDATE SET tries = daily_challenge.tries + excluded.tries, updated = MAX(daily_challenge.updated, excluded.updated),
+      moves = CASE WHEN excluded.won = 1 AND (daily_challenge.won = 0 OR excluded.moves < daily_challenge.moves) THEN excluded.moves ELSE daily_challenge.moves END,
+      won = MAX(daily_challenge.won, excluded.won)`).bind(accountId, guestId));
+  st.push(db.prepare('INSERT OR IGNORE INTO daily_claims (user_id, day, mission, reward, created) SELECT ?, day, mission, reward, created FROM daily_claims WHERE user_id = ?').bind(accountId, guestId));
+  st.push(db.prepare('DELETE FROM daily_challenge WHERE user_id = ?').bind(guestId));
+  st.push(db.prepare('DELETE FROM daily_claims WHERE user_id = ?').bind(guestId));
   st.push(db.prepare('UPDATE users SET deleted = 1, merged_into = ? WHERE id = ?').bind(accountId, guestId));
   await db.batch(st);
 }
