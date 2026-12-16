@@ -143,6 +143,8 @@
 <script>
 document.addEventListener('DOMContentLoaded', () => {
   const AC = window.AC, { esc, $ } = AC;
+  // reserva: o /assets/site.js fica até 1 h em cache (_headers do deploy) e pode chegar sem o PROVISORIA
+  const PROV = AC.PROVISORIA || { id:'provisoria', name:'Provisória' };
   const box = $('#principal'), aviso = $('#aviso');
   const NAME_RE = /^[\p{L}\p{N} ._-]{3,20}$/u;
   const PV_ICON = {
@@ -210,8 +212,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   const ratingCard = (R, label) => R ? `<div class="rating"><small>${label}</small><b>${R.r}${R.provisional ? '<em title="nota provisória" aria-hidden="true">?</em><span class="sr-only"> (nota provisória)</span>' : ''}</b>
-      <span class="badge badge--${esc(R.league)}">${esc(R.leagueName)}</span>
-      <span class="meta">${R.games || 0} ranqueada${R.games === 1 ? '' : 's'}${R.rank ? ` · ${R.rank}º no ranking` : R.provisional ? ' · provisória' : ''}</span></div>` : '';
+      <span class="badge badge--${esc(R.provisional ? PROV.id : R.league)}">${esc(R.provisional ? PROV.name : R.leagueName)}</span>
+      <span class="meta">${R.games || 0} ranqueada${R.games === 1 ? '' : 's'}${R.rank ? ` · ${R.rank}º no ranking` : ''}</span></div>` : '';
 
   function renderAccount(d, pv){
     const u = d.user, acct = u.kind === 'account', R = d.ratings || {};

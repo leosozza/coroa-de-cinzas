@@ -20,10 +20,13 @@
 //   GET|POST /api/desafio   desafio do dia (resultado da conta, total do dia)        · veja src/hoje.js
 //   GET|POST /api/missoes   missões cumpridas e saldo de Ouro de Runa                · veja src/hoje.js
 //   GET  /api/season        temporada em curso (número, início, fim, dias) e o pódio da anterior · veja src/seasons.js
+// Limite de uso por IP (bindings RL e RL_CRIA do wrangler.toml, quando existirem): POST de /api/guest e /api/rooms (RL_CRIA)
+// e de /api/hit, /api/campanha, /api/missoes e /api/desafio (RL) respondem 429 depois do limite.
 import { GameRoom, TC } from './room.js';
 import { Matchmaker, QUEUES, QUEUE_RE } from './queue.js';
-import { DECK_IDS, RULES } from './engine.js';
-import { signToken, verifyToken, bearer, randomId } from './auth.js';
+import { DECK_IDS, RULES, CATALOG } from './engine.js';
+import { signToken, verifyToken, verifySession, bearer, randomId } from './auth.js';
+import { cleanName, nomeBloqueado, nomePublico } from './names.js';
 import { publicRating } from './ratings.js';
 import { enabled as authProviders, startLogin, callback as authCallback, fakeAuthorize, exchangeLogin } from './oauth.js';
 import { LEAGUES, GRANDMASTER, PROVISIONAL_RD } from './glicko2.js';
@@ -31,7 +34,7 @@ import { desafio, missoes } from './hoje.js';
 import { ensureSeason, seasonAt, seasonWindow, seasonInfo, seasonFrom } from './seasons.js';
 export { GameRoom, Matchmaker };
 
-const VERSION = 'fase2-c';
+const VERSION = 'fase2-d';
 function cors(req, env){
   const origin = req.headers.get('Origin') || '';
   const allowed = (env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
@@ -39,13 +42,21 @@ function cors(req, env){
   return ok ? { 'Access-Control-Allow-Origin':origin, 'Access-Control-Allow-Headers':'Authorization, Content-Type', 'Access-Control-Allow-Methods':'GET, POST, OPTIONS', 'Access-Control-Max-Age':'86400', Vary:'Origin' } : { Vary:'Origin' };
 }
 const json = (req, env, o, status = 200) => new Response(JSON.stringify(o), { status, headers:{ 'content-type':'application/json; charset=utf-8', 'cache-control':'no-store', ...cors(req, env) } });
-async function body(req){ try { const t = await req.text(); return t.length > 4096 ? {} : JSON.parse(t || '{}'); } catch (e){ return {}; } }
-// nome público: letras, números, espaço, ponto, hífen e sublinhado; 3 a 20 caracteres
-function cleanName(n){
-  const s = String(n || '').normalize('NFC').replace(/[^\p{L}\p{N} ._-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 20);
-  return s.length >= 3 ? s : null;
-}
+// corpo JSON: sempre um objeto (null, número, texto ou lista viram {}; todos os chamadores esperam objeto)
+async function body(req){ try { const t = await req.text(); if (t.length > 4096) return {}; const v = JSON.parse(t || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e){ return {}; } }
 async function auth(req, env){ return verifyToken(bearer(req), env.SESSION_SECRET); }
+// cartas da campanha: só cartas do catálogo, pelo nome (o que o jogo envia) ou pelo id, gravadas sempre pelo nome.
+// Assim cada conta tem no máximo uma linha por carta do catálogo e 8 Selos.
+const NOME_CARTA = new Map(CATALOG.flatMap(c => { const n = String(c.nome).normalize('NFC'); return [[n, n], [c.id, n]]; }));
+// limite de uso por IP e rota. Sem o binding (plano sem ratelimits, ou o bloco comentado no wrangler.toml) não limita;
+// uma falha do limitador também não barra ninguém.
+const LIMITADAS = new Set(['/api/guest', '/api/rooms', '/api/hit', '/api/campanha', '/api/missoes', '/api/desafio']);
+async function limitado(req, env, p){
+  const rl = p === '/api/guest' || p === '/api/rooms' ? env.RL_CRIA || env.RL : env.RL;
+  if (!rl) return false;
+  try { const { success } = await rl.limit({ key:(req.headers.get('CF-Connecting-IP') || '') + ':' + p }); return !success; }
+  catch (e){ console.log('limite', e.message); return false; }
+}
 
 export default {
   async fetch(req, env){
@@ -54,10 +65,12 @@ export default {
     if (!env.SESSION_SECRET) return json(req, env, { err:'Servidor sem SESSION_SECRET.' }, 500);
     try {
       if (p === '/api/health') return json(req, env, { ok:true, version:VERSION, now:Date.now() });
+      if (req.method === 'POST' && LIMITADAS.has(p) && await limitado(req, env, p)) return json(req, env, { err:'Muitos pedidos. Espere um minuto.' }, 429);
 
       if (p === '/api/guest' && req.method === 'POST'){
         const b = await body(req);
-        const uid = 'g_' + randomId(12), name = cleanName(b.name) || 'Convidado ' + (1000 + (crypto.getRandomValues(new Uint16Array(1))[0] % 9000));
+        // nome bloqueado (reservado ou palavrão) vira o nome padrão, sem erro: o jogo reenvia o nome salvo e não pode quebrar
+        const uid = 'g_' + randomId(12), name = nomePublico(b.name) || 'Convidado ' + (1000 + (crypto.getRandomValues(new Uint16Array(1))[0] % 9000));
         if (env.DB) await env.DB.prepare('INSERT INTO users (id, kind, name, created, last_seen) VALUES (?, ?, ?, ?, ?)').bind(uid, 'guest', name, Date.now(), Date.now()).run();
         const token = await signToken({ uid, name, kind:'guest' }, env.SESSION_SECRET);
         return json(req, env, { token, user:{ id:uid, name, kind:'guest' } });
@@ -84,6 +97,7 @@ export default {
         if (!u) return json(req, env, { err:'Sessão inválida.' }, 401);
         const name = cleanName((await body(req)).name);
         if (!name) return json(req, env, { err:'Use de 3 a 20 letras ou números.' }, 400);
+        if (nomeBloqueado(name)) return json(req, env, { err:'Escolha outro nome.' }, 400);
         if (env.DB) await env.DB.prepare('UPDATE users SET name = ? WHERE id = ? AND deleted = 0').bind(name, u.uid).run();
         const token = await signToken({ uid:u.uid, name, kind:u.kind }, env.SESSION_SECRET);
         return json(req, env, { token, user:{ id:u.uid, name, kind:u.kind } });
@@ -118,7 +132,8 @@ export default {
       // Conquista dos Mundos: progresso da campanha da conta. GET devolve; POST soma o que veio ao que já está guardado
       // (estrelas por bits, cartas e Selos por união) e devolve o resultado. Nada que já foi ganho se perde.
       if (p === '/api/campanha'){
-        const u = await auth(req, env);
+        // a gravação confere também que a conta existe e não foi fundida noutra (ficha velha de convidado não grava)
+        const u = req.method === 'POST' ? await verifySession(bearer(req), env) : await auth(req, env);
         if (!u) return json(req, env, { err:'Sessão inválida.' }, 401);
         if (!env.DB) return json(req, env, { err:'Servidor sem banco.' }, 500);
         if (req.method === 'POST'){
@@ -132,7 +147,7 @@ export default {
               .bind(u.uid, k, bits, now));
           }
           const cartas = Array.isArray(b.cartas) ? b.cartas.slice(0, 60) : [], selos = Array.isArray(b.selos) ? b.selos.slice(0, 8) : [];
-          for (const c of cartas){ const n = String(c || '').normalize('NFC').slice(0, 40).trim(); if (n.length >= 2 && /^[\p{L}\p{N} .'-]+$/u.test(n)) st.push(env.DB.prepare('INSERT OR IGNORE INTO campaign_items (user_id, kind, item, created) VALUES (?, ?, ?, ?)').bind(u.uid, 'carta', n, now)); }
+          for (const c of cartas){ const n = NOME_CARTA.get(String(c || '').normalize('NFC').slice(0, 40).trim()); if (n) st.push(env.DB.prepare('INSERT OR IGNORE INTO campaign_items (user_id, kind, item, created) VALUES (?, ?, ?, ?)').bind(u.uid, 'carta', n, now)); }
           for (const w of selos){ if (Number.isInteger(w) && w >= 1 && w <= 8) st.push(env.DB.prepare('INSERT OR IGNORE INTO campaign_items (user_id, kind, item, created) VALUES (?, ?, ?, ?)').bind(u.uid, 'selo', String(w), now)); }
           if (st.length) await env.DB.batch(st);
         }
@@ -146,7 +161,7 @@ export default {
       // desafio do dia e missões (Fase 2): o GET do desafio funciona sem sessão (só os totais do dia)
       if (p === '/api/desafio' || p === '/api/missoes'){
         if (!env.DB) return json(req, env, { err:'Servidor sem banco.' }, 500);
-        const u = await auth(req, env), b = req.method === 'POST' ? await body(req) : {};
+        const u = req.method === 'POST' ? await verifySession(bearer(req), env) : await auth(req, env), b = req.method === 'POST' ? await body(req) : {};
         const r = p === '/api/desafio' ? await desafio(env.DB, u && u.uid, req.method, b, url.searchParams) : await missoes(env.DB, u && u.uid, req.method, b);
         return json(req, env, r.body, r.status);
       }
@@ -216,8 +231,9 @@ export default {
 
       if (p === '/api/stats'){
         if (!env.DB) return json(req, env, { ok:true, visits:0, visits_today:0, players:0, accounts:0, games:0, ai_games:0 });
-        // contas de teste (smoke, robôs e testes manuais) ficam fora de todos os números
-        const real = "deleted = 0 AND name NOT LIKE 'Smoke%' AND name NOT LIKE 'Robo%' AND name NOT LIKE 'Teste%'";
+        // contas de teste (test/smoke.mjs: 'Smoke A/B'; robôs: 'Robo …') ficam fora de todos os números. Prefixo exato, com o
+        // espaço: 'Teste%' escondia jogadores reais como 'Testemunha' (os convidados de teste antigos já estão com deleted = 1)
+        const real = "deleted = 0 AND name NOT LIKE 'Smoke %' AND name NOT LIKE 'Robo %'";
         const day = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
         const [g, u, m] = await Promise.all([
           env.DB.prepare(`SELECT COUNT(*) AS n FROM games WHERE result IN ('1-0', '0-1', '1/2-1/2') AND white IN (SELECT id FROM users WHERE ${real}) AND black IN (SELECT id FROM users WHERE ${real})`).first(),

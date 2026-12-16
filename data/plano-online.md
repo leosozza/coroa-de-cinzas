@@ -94,3 +94,23 @@ Com isto a Fase 2 está completa: Grimório próprio, ranqueada Arcano, perfil, 
 | F40 | Temporadas | 8 semanas, a primeira de 16/12/2026 a 09/02/2027. O ranking mostra quem jogou ranqueada na temporada (a 1ª inclui as ranqueadas de antes dela, para não começar vazia). No fim, o servidor guarda o ranking final (`season_results`, consultável por `?season=n`) e cada nota anda metade do caminho de volta a 1500, com desvio de pelo menos 150 (a nota fica provisória por algumas partidas). O fechamento roda no gatilho diário (cron 03:05 UTC) e antes de cada ranqueada ou consulta, uma vez só |
 | F41 | Grimório próprio | Até 3 grimórios de 20 cartas, no máximo 2 de cada, entre as 36 cartas jogáveis. Ficam no aparelho e valem no Modo Arcano a dois, contra a IA e no Espectador. A ranqueada e as filas online continuam com os três grimórios prontos, para o equilíbrio ser igual para todos (grimório próprio online fica para quando o servidor validar listas) |
 
+
+## Melhorias da auditoria — decisões de implementação (16/12/2026, aprovadas de antemão pelo usuário)
+
+Uma auditoria do jogo inteiro (6 áreas, cada achado conferido por um segundo agente) gerou 12 lotes de correções. As decisões de desenho que ela deixou em aberto foram tomadas pelo recomendado:
+
+| # | Tema | Decisão |
+|---|---|---|
+| F42 | Sobrevivência | Empate (afogamento, repetição, material) durante a Sobrevivência conta como sobreviver: o objetivo é não perder |
+| F43 | Pisos das missões | Lances mínimos para a partida valer missão: Relâmpago 3, Portador 2, Sobrevivência 5, Regra 3, Problema 2. Missões contra a IA continuam pagando Ouro de Runa, e convidados também ganham |
+| F44 | Anti-farm da ranqueada | A 3ª ranqueada ou mais do mesmo par em 24 h não mexe na nota; desistência antes de 20 meios-lances também não; a fusão do convidado mantém a nota da conta |
+| F45 | Nomes | Lista curta e conservadora de nomes bloqueados no servidor (ofensas e golpes óbvios); o resto passa |
+| F46 | Limite de pedidos | O limitador de pedidos do Worker fica desligado até confirmar que é gratuito no plano atual; o código já trata o 429 |
+| F47 | Dicas do Arcano | Só em texto (sem voz nova), três na primeira partida: essência, custo das cartas e runas do centro. A mão inicial não muda |
+| F48 | Mão no desktop | A mão de cartas continua abaixo do tabuleiro, só mais compacta |
+| F49 | Nomes visíveis | O modo sem cartas se chama Xadrez Puro em todo texto do jogo (as legendas de falas gravadas ficam como foram gravadas); os subtítulos em inglês da marca ficam; nota ainda provisória mostra "Provisória" no lugar da liga |
+| F50 | Selo da campanha | Vencer o chefão (fase 6) conquista o Selo do mundo; capturar o Portador na fase 6 vale a estrela extra, como nas outras fases |
+| F51 | Coleção | As cartas ganhas na campanha aparecem numa Coleção no mapa, só como vitrine: o Grimório próprio não exige tê-las |
+| F52 | Regra do mundo | Continua sendo cartas no grimório do rival, com teto de cópias (Recruta 2, Armadilha 4, outras 4), sem efeito novo no motor. O Mundo 1 continua sem cartas |
+
+Ficam para o dono: aplicativos OAuth do Google e do Discord (sem eles a produção não tem login e o ranking fica vazio), domínio próprio com WAF, banco de problemas de mate próprio (40 ou mais), conquistas e prêmio pela sequência, um nível abaixo do Recruta, e regravar a fala da lição 7 do Aprendiz que ainda diz "Easy".

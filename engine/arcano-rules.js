@@ -796,8 +796,10 @@ const arcanoRules = (catalog = []) => {
       }
     }
     if (result !== 'normal' && result !== 'espinhos'){
-      // lance anulado ou ataque bloqueado: o atacante fica na origem
+      // lance anulado ou ataque bloqueado: o atacante fica na origem e nada foi capturado (missões, Forças em campo,
+      // linha do tempo, estatísticas e cemitério leem "captured"). O Duplo de Corpo mantém o campo: a cena precisa dele.
       v.san += result === 'anulado' ? ' (anulado)' : ' (bloqueado)';
+      delete v.captured;
     } else if (result === 'espinhos') v.san += ' (espinhos)';
     v.result = result;
     s.half = captured || (mover.t === 'p' && result === 'normal') || m.pr ? 0 : s.half + 1;
@@ -1085,10 +1087,24 @@ const arcanoRules = (catalog = []) => {
         if (!r.ok) continue;
         let v = evalFor(r.state, me);
         if (r.state.over && r.state.over.kind === 'mate'){ scored.push({ m, v:1e6 }); break; }
+        // respostas do rival (o lance já encerrou o turno: r.state é a vez dele), uma vez por candidato e mesmo depois do prazo:
+        // nos níveis 2 e 3, lance que deixa mate em 1 é descartado (as cartas do rival ficam de fora: a IA não as prevê)
+        const rep = level >= 2 && !r.state.over ? legalMoves(r.state) : null;
+        const mated = rep && rep.some(x => {
+          if (!/#$/.test(x.san)) return false;
+          const y = applyMove(r.state, x);
+          return y.ok && !!y.state.over && y.state.over.kind === 'mate';
+        });
+        if (mated){
+          scored.push({ m, v:-1e5 });
+          if (Date.now() > deadline + 600) break;
+          continue;
+        }
         if (level >= 2) v -= hanging(r.state, me) * (level >= 3 ? 0.5 : 0.9);
         if (level >= 3 && Date.now() < deadline && !r.state.over){
-          // melhor resposta do rival (o lance já encerrou o turno: r.state é a vez dele)
-          const op = legalMoves(r.state).sort((a, b) => (b.captured ? VAL[b.captured] : 0) - (a.captured ? VAL[a.captured] : 0)).slice(0, 14);
+          // melhor resposta do rival entre as 14 mais fortes: mates, depois xeques, depois capturas pelo valor
+          const fz = x => (/#$/.test(x.san) ? 1e4 : /\+$/.test(x.san) ? 1e3 : 0) + (x.captured ? VAL[x.captured] : 0);
+          const op = rep.sort((a, b) => fz(b) - fz(a)).slice(0, 14);
           let worst = Infinity;
           for (const om of op){
             if (Date.now() > deadline) break;

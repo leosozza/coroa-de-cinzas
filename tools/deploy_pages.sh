@@ -2,6 +2,7 @@
 # Publica o Arcane Chess no Cloudflare Pages (https://arcanechess.pages.dev).
 # Uso: tools/deploy_pages.sh <snapshot.html> <pasta-temporária> [ramo]   (sem ramo: produção; "teste" vira teste.arcanechess.pages.dev)
 # Monta o site com o jogo + os assets servidos (mp3 e .gltf.json) e envia com o wrangler.
+# DRY_RUN=1 tools/deploy_pages.sh ...: só monta a pasta (<pasta-temporária>/cf-site) e para antes do wrangler, sem publicar.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SNAP="$1"; W="$2/cf-site"; BRANCH="${3:-main}"  # 3º argumento opcional: ramo de prévia (ex.: teste)
@@ -19,9 +20,9 @@ mkdir -p "$W/assets/meshy" && cp "$ROOT/assets/meshy/manifest.json" "$W/assets/m
 (cd "$ROOT/assets/meshy" && find . -name "*.gltf.json" -not -path "./state/*" -not -path "./*_texto/*" -not -path "*/meshy_original/*" -not -path "*/tripo_original/*" -not -path "*/tripo_rig/*" -not -path "*/v1_sem_arma/*" -not -path "*/dama_v*/*" -not -path "./peao_meshy/*" -not -path "./peao_v1/*") | while read -r f; do
   mkdir -p "$W/assets/meshy/$(dirname "$f")"; cp "$ROOT/assets/meshy/$f" "$W/assets/meshy/$f"
 done
-# imagens dos cartões de reino (escolha do reino em cada modo)
+# imagens dos reinos: a arte grande (telas da campanha) e a miniatura dos cartões (thumb.jpg, escolha do reino em cada modo)
 mkdir -p "$W/assets/concepts" && cp "$ROOT/assets/concepts/rei.jpg" "$W/assets/concepts/"
-for f in "$ROOT"/assets/concepts/reinos/*/referencia.*; do d="$W/assets/concepts/reinos/$(basename "$(dirname "$f")")"; mkdir -p "$d"; cp "$f" "$d/"; done
+for f in "$ROOT"/assets/concepts/reinos/*/referencia.* "$ROOT"/assets/concepts/reinos/*/thumb.*; do [ -f "$f" ] || continue; d="$W/assets/concepts/reinos/$(basename "$(dirname "$f")")"; mkdir -p "$d"; cp "$f" "$d/"; done
 # aberturas dos mundos da Conquista dos Mundos (clipes live action de 8 s)
 [ -d "$ROOT/assets/video" ] && mkdir -p "$W/assets/video" && cp "$ROOT"/assets/video/mundo_*.mp4 "$W/assets/video/"
 # texturas das arenas (chão e paredes)
@@ -40,5 +41,17 @@ if [ -f "$ROOT/site/index.html" ]; then
 fi
 { printf '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="Arcane Chess — xadrez 3D com personagens de RPG, arenas temáticas e cartas arcanas."></head><body style="margin:0;background:#0b0908">\n'
   cat "$SNAP"; echo '</body></html>'; } > "$W/$GAME"
-printf '/assets/*\n  Cache-Control: public, max-age=3600\n/*.gltf.json\n  Content-Type: application/json\n/data/*\n  Cache-Control: public, max-age=600\n' > "$W/_headers"
+# cabeçalhos do Pages. Regras que casam juntas somam os cabeçalhos (dois Cache-Control virariam um só, separado por vírgula),
+# então as de cache não se sobrepõem: cada caminho recebe UM Cache-Control. O ':nome' casa um trecho do caminho sem barra
+# (o '*' casa barras também): /assets/:arquivo são só os arquivos do site soltos em /assets (css, js), e /assets/meshy/:pasta/*
+# os modelos (todos em subpastas), deixando o manifest.json com a regra dele.
+# Em '/*': o jogo não pode ser embutido por outros sites (X-Frame-Options e frame-ancestors). Sem script-src (o HTML único precisa
+# de script inline e de Workers de Blob) e sem HSTS (o .dev inteiro já está na lista de pré-carga do HSTS).
+LONGO='public, max-age=86400, stale-while-revalidate=604800'
+{ printf '/*\n  X-Frame-Options: SAMEORIGIN\n  Content-Security-Policy: frame-ancestors '"'"'self'"'"'; base-uri '"'"'self'"'"'; object-src '"'"'none'"'"'\n'
+  printf '/assets/:arquivo\n  Cache-Control: public, max-age=3600\n'
+  printf '/assets/meshy/manifest.json\n  Cache-Control: public, max-age=3600\n'
+  for p in '/assets/meshy/:pasta/*' '/assets/audio/*' '/assets/textures/*' '/assets/cards/*' '/assets/concepts/*' '/assets/video/*'; do printf '%s\n  Cache-Control: %s\n' "$p" "$LONGO"; done
+  printf '/*.gltf.json\n  Content-Type: application/json\n/data/*\n  Cache-Control: public, max-age=600\n'; } > "$W/_headers"
+if [ "${DRY_RUN:-}" = "1" ]; then echo "DRY_RUN: site montado em $W (nada foi publicado)"; exit 0; fi
 cd "$2" && npx -y wrangler@4 pages deploy cf-site --project-name arcanechess --branch "$BRANCH" --commit-dirty=true 2>&1 | grep -E "Uploaded|complete|https://" || true

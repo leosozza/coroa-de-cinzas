@@ -36,7 +36,7 @@
     { nome: 'A regra do mundo', desc: 'Partida com a regra deste mundo ativa.' },
     { nome: 'Sobrevivência', desc: 'Aguente 20 lances com menos peças (ou vença antes).' },
     { nome: 'Batalha difícil', desc: 'A regra do mundo e o grimório do rival completo.' },
-    { nome: 'Chefão', desc: 'O soberano do mundo, com o Selo escondido numa peça maior.' }
+    { nome: 'Chefão', desc: 'O soberano do mundo: vencê-lo conquista o Selo; o Portador, uma peça maior, vale a estrela extra.' }
   ];
   const N = MUNDOS.length, POR_MUNDO = FASES.length * 3;
   const ROTULO = { atual: 'Mundo atual', aberto: 'Aberto', concluido: 'Selo conquistado', bloqueado: 'Bloqueado' };
@@ -193,7 +193,8 @@
     painel.dataset.estado = m.estado;
     txt(q('[data-p-num]', painel), 'Mundo ' + pos + ' de ' + N);
     txt(q('[data-p-nome]', painel), d.nome);
-    txt(q('[data-p-estado]', painel), ROTULO[m.estado] || '');
+    // o Mundo 1 dá as primeiras páginas do Livro, não um Selo
+    txt(q('[data-p-estado]', painel), pos === 1 && m.estado === 'concluido' ? 'Concluído' : (ROTULO[m.estado] || ''));
     txt(q('[data-p-estrelas]', painel), m.estrelas + '/' + POR_MUNDO);
     const barra = q('[data-p-barra]', painel); if (barra) barra.style.width = (m.estrelas / POR_MUNDO * 100).toFixed(1) + '%';
     txt(q('[data-p-hist]', painel), d.hist);

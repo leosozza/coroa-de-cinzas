@@ -36,6 +36,7 @@ export class Matchmaker {
   }
   async webSocketMessage(ws, raw){
     let m; try { m = JSON.parse(String(raw).slice(0, 4096)); } catch (e){ return; }
+    if (!m || typeof m !== 'object') return;
     const t = ws.deserializeAttachment() || {};
     if (m.t === 'ping') return this.send(ws, { t:'pong' });
     if (t.uid || m.t !== 'hello') return;

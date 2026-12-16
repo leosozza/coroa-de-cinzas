@@ -43,6 +43,8 @@ export class GameRoom {
   }
   get reconnectMs(){ return +this.env.RECONNECT_MS || 60000; }
   get firstMoveMs(){ return +this.env.FIRST_MOVE_MS || 60000; }
+  // sala por link que ninguém começou: some depois de 24 h (ROOM_WAIT_MS só para teste)
+  get waitMs(){ return +this.env.ROOM_WAIT_MS || 24 * 3600e3; }
   async save(){ await this.ctx.storage.put('g', this.g); }
 
   async fetch(req){
@@ -69,7 +71,7 @@ export class GameRoom {
       // na fila os dois lugares já vêm marcados
       if (b.seats){ for (const c of ['w', 'b']) if (b.seats[c]) this.g.seats[c] = b.seats[c]; this.g.queue = b.queue || null; this.g.showBy = Date.now() + (+this.env.SHOW_MS || 30000); }
       await this.save();
-      if (this.g.showBy) await this.schedule();
+      await this.schedule();
       return json(this.info());
     }
     if (path === '/info') return this.g ? json(this.info()) : json({ err:'Sala não encontrada.' }, 404);
@@ -112,6 +114,8 @@ export class GameRoom {
   async webSocketMessage(ws, raw){
     if (typeof raw !== 'string' || raw.length > MAX_MSG) return this.send(ws, { t:'error', err:'Mensagem inválida.' });
     let m; try { m = JSON.parse(raw); } catch (e){ return this.send(ws, { t:'error', err:'Mensagem inválida.' }); }
+    if (!m || typeof m !== 'object') return this.send(ws, { t:'error', err:'Mensagem inválida.' });
+    if (!this.g){ try { ws.close(4004, 'sala expirada'); } catch (e){} return; }   // a sala por link expirou (alarm)
     const at = ws.deserializeAttachment() || {};
     if (!at.uid){
       if (m.t !== 'hello') return this.send(ws, { t:'error', err:'Identifique-se primeiro.' });
@@ -133,10 +137,11 @@ export class GameRoom {
   async join(ws, at){
     const g = this.g;
     let seat = ['w', 'b'].find(c => g.seats[c] && g.seats[c].uid === at.uid) || null;
+    // o criador fica no lugar que escolheu e quem não é o criador só pega o do rival (dois estranhos não tomam o do criador);
+    // na sala da fila os dois lugares já vêm marcados
     if (!seat && g.status === 'waiting'){
       const want = at.uid === g.creator.uid ? g.creatorSeat : other(g.creatorSeat);
       if (!g.seats[want]) seat = want;
-      else if (!g.seats[other(want)] && at.uid !== g.creator.uid) seat = other(want);
       if (seat) g.seats[seat] = { uid:at.uid, name:at.name };
     }
     at.seat = seat; ws.serializeAttachment(at);
@@ -234,11 +239,24 @@ export class GameRoom {
     // a temporada que acabou fecha antes da primeira partida ranqueada da seguinte (redução das notas)
     if (g.ranked && this.env.DB) await ensureSeason(this.env.DB).catch(() => {});
     if (g.ranked && this.env.DB && g.seats.w && g.seats.b){
-      try { g.result.rating = await rateGame(this.env.DB, g.mode, g.seats.w.uid, g.seats.b.uid, winner === 'w' ? 1 : winner === 'b' ? 0 : 0.5); }
-      catch (e){ console.log('nota', e.message); }
+      try {
+        const sem = await this.semNota(reason);
+        if (sem) g.result.unrated = sem;
+        else g.result.rating = await rateGame(this.env.DB, g.mode, g.seats.w.uid, g.seats.b.uid, winner === 'w' ? 1 : winner === 'b' ? 0 : 0.5);
+      } catch (e){ console.log('nota', e.message); }
     }
     await this.save(); await this.record();
     this.broadcast(events, last);
+  }
+  // contra a fábrica de nota (decisão D5), a ranqueada termina sem mexer na nota quando: 'curta' = desistência ou abandono
+  // com menos de 20 meios-lances (10 lances completos); 'repetida' = o mesmo par já fez 2 ranqueadas com nota nas últimas 24 h.
+  // A partida fica no histórico como não ranqueada (record), e por isso não entra na conta do par.
+  async semNota(reason){
+    const g = this.g;
+    if ((reason === 'desistencia' || reason === 'abandono') && (g.s ? g.s.hist.length : 0) < 20) return 'curta';
+    const r = await this.env.DB.prepare(`SELECT COUNT(*) AS n FROM games WHERE ranked = 1 AND ended > ?1 AND result IN ('1-0', '0-1', '1/2-1/2')
+      AND ((white = ?2 AND black = ?3) OR (white = ?3 AND black = ?2))`).bind(Date.now() - 24 * 3600e3, g.seats.w.uid, g.seats.b.uid).first();
+    return r && r.n >= 2 ? 'repetida' : null;
   }
   canMate(side){
     const ps = [];
@@ -253,8 +271,9 @@ export class GameRoom {
       else if (g.base) at.push(g.turnStart + Math.max(0, g.clocks[ARC.actor(g.s)]));
       for (const c of ['w', 'b']) if (g.away[c]) at.push(g.away[c]);
     }
-    // sala da fila: os dois têm 30 s para aparecer
+    // sala da fila: os dois têm 30 s para aparecer; sala por link: some se ninguém começar em 24 h
     if (g.status === 'waiting' && g.showBy) at.push(g.showBy);
+    if (g.status === 'waiting' && !g.showBy) at.push(g.created + this.waitMs);
     if (at.length) await this.ctx.storage.setAlarm(Math.min(...at));
     else await this.ctx.storage.deleteAlarm();
   }
@@ -263,6 +282,12 @@ export class GameRoom {
     if (!g) return;
     const now = Date.now();
     if (g.status === 'waiting' && g.showBy && now >= g.showBy) return this.abort('rival não apareceu');
+    // sala por link abandonada: fecha os sockets e apaga tudo (sem abort/record, que gravariam uma 'cancelada' no perfil do criador)
+    if (g.status === 'waiting' && !g.showBy && now >= g.created + this.waitMs){
+      for (const { ws } of this.sockets()) try { ws.close(4004, 'sala expirada'); } catch (e){}
+      await this.ctx.storage.deleteAlarm(); await this.ctx.storage.deleteAll(); this.g = null;
+      return;
+    }
     if (g.status !== 'playing') return;
     if (!g.started && now >= g.firstMoveBy) return this.abort('sem primeiro lance');
     if (g.started && g.base){
@@ -279,7 +304,7 @@ export class GameRoom {
     try {
       const rt = g.result.rating, W = g.seats.w, B = g.seats.b;
       await db.prepare('INSERT OR REPLACE INTO games (id, mode, tc, ranked, white, black, result, reason, plies, started, ended, moves, seed, deck_w, deck_b, actions, rules, w_name, b_name, w_delta, b_delta) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-        .bind(g.id, g.mode, g.tc, g.ranked ? 1 : 0, W && W.uid, B && B.uid, g.result.score, g.result.reason,
+        .bind(g.id, g.mode, g.tc, g.ranked && !g.result.unrated ? 1 : 0, W && W.uid, B && B.uid, g.result.score, g.result.reason,
           g.s ? g.s.hist.length : 0, g.created, Date.now(), g.s ? g.s.hist.map(h => h.san).join(' ') : '',
           g.s ? g.seed : null, g.decks ? g.decks.w : null, g.decks ? g.decks.b : null, g.s ? JSON.stringify(g.log || []) : null, RULES,
           W ? W.name : null, B ? B.name : null, rt ? rt.w.delta : null, rt ? rt.b.delta : null).run();

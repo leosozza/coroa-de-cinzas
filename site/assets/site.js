@@ -94,8 +94,11 @@
     if (!cfgP) cfgP = fetchApi('/api/config', { token:null }).then(r => r.ok && Array.isArray(r.j.leagues) ? r.j : LEAGUES_FALLBACK).catch(() => LEAGUES_FALLBACK);
     return cfgP;
   }
+  // nota ainda provisória (desvio acima de provisionalRd: o provisional que o servidor manda): "Provisória" no lugar da liga
+  const PROVISORIA = { id:'provisoria', name:'Provisória' };
   // mesma regra do servidor (glicko2.js league): no topo do ranking, conta com nota firme é Grão-Mestre
-  function leagueOf(cfg, r, rank){
+  function leagueOf(cfg, r, rank, provisional){
+    if (provisional) return PROVISORIA;
     const gm = cfg.grandmaster;
     if (gm && rank != null && rank <= gm.top) return gm;
     let L = cfg.leagues[0];
@@ -226,12 +229,12 @@
     const top = (r.j.top || []).slice(0, 5);
     if (!top.length){ box.innerHTML = emptyRankHTML(true); wireLinks(); return; }
     const cfg = await config();
-    box.innerHTML = `<ol class="rank-list">${top.map(x => { const L = leagueOf(cfg, x.r, x.rank); return `<li><span class="pos">${x.rank}</span>
+    box.innerHTML = `<ol class="rank-list">${top.map(x => { const L = leagueOf(cfg, x.r, x.rank, x.provisional); return `<li><span class="pos">${x.rank}</span>
       <span class="who"><b>${esc(x.name)}</b><small>${x.games} partida${x.games === 1 ? '' : 's'} ranqueada${x.games === 1 ? '' : 's'}</small></span>
       <span><span class="badge badge--${esc(L.id)}">${esc(L.name)}</span> <span class="r">${x.r}</span></span></li>`; }).join('')}</ol>`;
   }
-  // estado vazio comum (prévia e página do ranking)
-  function emptyRankHTML(compact){
+  // estado vazio comum (prévia e página do ranking); semLogin: o servidor ainda não tem provedor de login (lista vazia)
+  function emptyRankHTML(compact, semLogin){
     return `<div class="empty">
       <svg class="empty__art" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
         <path d="M30 92h60M36 92l-4-36 16 12 12-24 12 24 16-12-4 36" stroke-linejoin="round"/>
@@ -241,7 +244,8 @@
       <h3>O trono ainda está vazio</h3>
       <p>Nenhum campeão firmou o nome no grimório. ${compact ? 'O primeiro lugar espera por você.' : 'Só entram contas com a nota já firme: o primeiro nome desta lista pode ser o seu.'}</p>
       ${compact ? '' : `<ol class="empty__steps">
-        <li>Crie uma conta<small>Jogue como convidado agora; com Google ou Discord (em breve) a nota fica sua em qualquer aparelho.</small></li>
+        ${semLogin ? '<li>Jogue como convidado<small>O login chega em breve; sua nota fica guardada neste navegador.</small></li>'
+          : '<li>Crie uma conta<small>Jogue como convidado agora; com Google ou Discord (em breve) a nota fica sua em qualquer aparelho.</small></li>'}
         <li>Jogue partidas ranqueadas<small>Na fila ranqueada do Xadrez Puro ou do Arcano, contra rivais de nota parecida.</small></li>
         <li>Firme a sua nota<small>Depois de algumas partidas a incerteza cai (Glicko-2) e o seu nome aparece aqui.</small></li>
       </ol>`}
@@ -300,7 +304,7 @@
     }
   }
 
-  window.AC = { GAME, ASSETS, DATA, API, API_PROD, KEY, gameUrl, siteUrl, esc, $, $$, session, fetchApi, me, config, leagueOf, LOGIN_ERR, LEAGUES_FALLBACK, toast, emptyRankHTML, reduceMotion, wireLinks };
+  window.AC = { GAME, ASSETS, DATA, API, API_PROD, KEY, gameUrl, siteUrl, esc, $, $$, session, fetchApi, me, config, leagueOf, PROVISORIA, LOGIN_ERR, LEAGUES_FALLBACK, toast, emptyRankHTML, reduceMotion, wireLinks };
 
   // links antigos do jogo na raiz (#sala=, #login=, #login-erro=) caem aqui: repassa para o jogo
   if (document.body && document.body.dataset.page === 'home' && /^#(sala|login|login-erro)=/.test(location.hash)){ location.replace(gameUrl('') + location.hash); return; }

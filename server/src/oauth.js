@@ -4,6 +4,8 @@
 // Ids de cliente: env.GOOGLE_CLIENT_ID, env.DISCORD_CLIENT_ID (vars). Segredos: env.GOOGLE_CLIENT_SECRET, env.DISCORD_CLIENT_SECRET
 // (só `wrangler secret put`). Provedor falso: env.DEV_AUTH = '1' (nunca em produção).
 import { signToken, verifyToken, randomId } from './auth.js';
+import { nomePublico } from './names.js';
+import { filtraMissoes, MISSOES } from './hoje.js';
 
 const enc = new TextEncoder();
 const b64u = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -94,12 +96,9 @@ async function exchange(req, env, provider, code, verifier){
 }
 
 const DEFAULT_NAME = /^Convidado \d{4}$/;
-function cleanName(n){
-  const s = String(n || '').normalize('NFC').replace(/[^\p{L}\p{N} ._-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 20);
-  return s.length >= 3 ? s : null;
-}
-// funde o convidado numa conta que já existia: em cada modo fica a nota com mais partidas (empate: a mais firme),
-// e as partidas somam; o histórico passa para a conta e o convidado fica marcado como fundido
+// funde o convidado numa conta que já existia: em cada modo, se a conta já tem partidas ranqueadas fica a nota dela (a nota
+// do convidado não sobrescreve: contra a fábrica de nota com convidados, decisão D5); sem partidas na conta, fica a do
+// convidado. As partidas somam; o histórico passa para a conta e o convidado fica marcado como fundido
 export async function mergeGuest(db, guestId, accountId){
   if (!guestId || guestId === accountId) return;
   const rows = (await db.prepare('SELECT user_id, pool, r, rd, vol, games, updated FROM ratings WHERE user_id IN (?, ?)').bind(guestId, accountId).all()).results;
@@ -107,10 +106,10 @@ export async function mergeGuest(db, guestId, accountId){
   for (const pool of new Set(rows.map(r => r.pool))){
     const g = rows.find(r => r.pool === pool && r.user_id === guestId), a = rows.find(r => r.pool === pool && r.user_id === accountId);
     if (!g) continue;
-    const keep = !a ? g : g.games > a.games || (g.games === a.games && g.rd < a.rd) ? g : a;
+    const keep = a && a.games > 0 ? a : g;
     const games = (a ? a.games : 0) + g.games;
     st.push(db.prepare('INSERT INTO ratings (user_id, pool, r, rd, vol, games, updated) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(user_id, pool) DO UPDATE SET r = excluded.r, rd = excluded.rd, vol = excluded.vol, games = excluded.games, updated = excluded.updated')
-      .bind(accountId, pool, keep.r, keep.rd, keep.vol, games, Math.max(g.updated || 0, a ? a.updated || 0 : 0)));
+      .bind(accountId, pool, keep.r, keep.rd, keep.vol, games, keep === a ? a.updated : Math.max(g.updated || 0, a ? a.updated || 0 : 0)));
   }
   st.push(db.prepare('DELETE FROM ratings WHERE user_id = ?').bind(guestId));
   st.push(db.prepare('UPDATE games SET white = ? WHERE white = ?').bind(accountId, guestId));
@@ -125,7 +124,16 @@ export async function mergeGuest(db, guestId, accountId){
     ON CONFLICT(user_id, day) DO UPDATE SET tries = daily_challenge.tries + excluded.tries, updated = MAX(daily_challenge.updated, excluded.updated),
       moves = CASE WHEN excluded.won = 1 AND (daily_challenge.won = 0 OR excluded.moves < daily_challenge.moves) THEN excluded.moves ELSE daily_challenge.moves END,
       won = MAX(daily_challenge.won, excluded.won)`).bind(accountId, guestId));
-  st.push(db.prepare('INSERT OR IGNORE INTO daily_claims (user_id, day, mission, reward, created) SELECT ?, day, mission, reward, created FROM daily_claims WHERE user_id = ?').bind(accountId, guestId));
+  // missões do convidado: só as do dia sorteado, 'desafio' só com a vitória do dia gravada (do convidado ou da conta) e o baú
+  // só com as três; no máximo 4 por dia, contando as que a conta já tem (as mesmas regras do POST /api/missoes)
+  const [gc, ac, ven] = await Promise.all([
+    db.prepare('SELECT day, mission, created FROM daily_claims WHERE user_id = ? ORDER BY day, created').bind(guestId).all(),
+    db.prepare('SELECT day, mission FROM daily_claims WHERE user_id = ?').bind(accountId).all(),
+    db.prepare('SELECT DISTINCT day FROM daily_challenge WHERE user_id IN (?, ?) AND won = 1').bind(guestId, accountId).all(),
+  ]);
+  const quando = new Map(gc.results.map(r => [r.day + '|' + r.mission, r.created]));
+  for (const { day, id } of filtraMissoes(gc.results.map(r => ({ day:r.day, id:r.mission })), new Set(ac.results.map(r => r.day + '|' + r.mission)), new Set(ven.results.map(r => r.day))))
+    st.push(db.prepare('INSERT OR IGNORE INTO daily_claims (user_id, day, mission, reward, created) VALUES (?, ?, ?, ?, ?)').bind(accountId, day, id, MISSOES[id], quando.get(day + '|' + id) || Date.now()));
   st.push(db.prepare('DELETE FROM daily_challenge WHERE user_id = ?').bind(guestId));
   st.push(db.prepare('DELETE FROM daily_claims WHERE user_id = ?').bind(guestId));
   st.push(db.prepare('UPDATE users SET deleted = 1, merged_into = ? WHERE id = ?').bind(accountId, guestId));
@@ -152,7 +160,7 @@ export async function callback(req, env, provider){
   } else if (guest && !guest.deleted && guest.kind === 'guest'){
     // primeira vez: o próprio convidado vira conta (mesmo id, mesma nota); o nome padrão dá lugar ao do provedor
     uid = guest.id;
-    const name = DEFAULT_NAME.test(guest.name) ? cleanName(who.name) || guest.name : guest.name;
+    const name = DEFAULT_NAME.test(guest.name) ? nomePublico(who.name) || guest.name : guest.name;
     await db.batch([
       db.prepare("UPDATE users SET kind = 'account', name = ? WHERE id = ?").bind(name, uid),
       db.prepare('INSERT INTO identities (provider, subject, user_id, created) VALUES (?, ?, ?, ?)').bind(provider, who.sub, uid, now),
@@ -160,7 +168,7 @@ export async function callback(req, env, provider){
   } else {
     uid = 'u_' + randomId(12);
     await db.batch([
-      db.prepare("INSERT INTO users (id, kind, name, created, last_seen) VALUES (?, 'account', ?, ?, ?)").bind(uid, cleanName(who.name) || 'Jogador ' + randomId(4), now, now),
+      db.prepare("INSERT INTO users (id, kind, name, created, last_seen) VALUES (?, 'account', ?, ?, ?)").bind(uid, nomePublico(who.name) || 'Jogador ' + randomId(4), now, now),
       db.prepare('INSERT INTO identities (provider, subject, user_id, created) VALUES (?, ?, ?, ?)').bind(provider, who.sub, uid, now),
     ]);
   }

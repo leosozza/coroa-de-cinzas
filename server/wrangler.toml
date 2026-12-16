@@ -42,3 +42,23 @@ binding = "DB"
 database_name = "arcane-chess"
 database_id = "8293d6c4-96a1-45f4-a942-57a7700eb119"
 migrations_dir = "migrations"
+
+# Limite de uso por IP (src/index.js, função limitado): RL para POST de /api/hit, /api/campanha, /api/missoes e /api/desafio
+# (30 por minuto) e RL_CRIA, mais estrito, para POST de /api/guest e /api/rooms (10 por minuto); o period só aceita 10 ou 60.
+# DESLIGADO: a documentação da Cloudflare (developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/, consultada em
+# 16/12/2026) não diz se o binding existe no plano gratuito nem se tem custo, e a página de preços dos Workers não o cita.
+# Sem o binding o código não limita nada (if no binding). Para ligar, depois de confirmar com a Cloudflare: tire o # das linhas
+# abaixo (namespace_id é um número único na conta) e publique. Exige wrangler 4.36 ou mais novo.
+# [[ratelimits]]
+# name = "RL"
+# namespace_id = "1001"
+#   [ratelimits.simple]
+#   limit = 30
+#   period = 60
+#
+# [[ratelimits]]
+# name = "RL_CRIA"
+# namespace_id = "1002"
+#   [ratelimits.simple]
+#   limit = 10
+#   period = 60

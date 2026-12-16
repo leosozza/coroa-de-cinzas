@@ -41,7 +41,7 @@ async function arcTurn(P, n, prefer, card){
   P.act({ type:'move', from:mv.from, to:mv.to, promotion:mv.promotion });
   const m3 = await P.wait(st(m => m.n === k + 1));
   if (m3.status === 'playing' && ARC.actor(m3.state) === P.seat) throw new Error('o lance não encerrou o turno');
-  return { n:k + 1, played };
+  return { n:k + 1, played, plies:m3.state.hist.length };
 }
 function replay(R){
   let s = R.mode === 'arcano' ? ARC.create({ seed:R.seed, decks:R.decks, oracle:'previsto' }) : ARC.create({ seed:R.seed, pure:true });
@@ -79,8 +79,15 @@ async function main(){
   ok(s0.clocks.w === 12 * 60000 && s0.clocks.inc === 5000, 'relógio 12+5');
   let n = 0, cardsPlayed = [];
   const plan = [[w, ['e2', 'e4']], [b, ['e7', 'e5']], [w, ['g1', 'f3']], [b, ['b8', 'c6']], [w, ['f1', 'c4']], [b, ['g8', 'f6']]];
-  for (const [P, pref] of plan){ const r = await arcTurn(P, n, pref, true); n = r.n; if (r.played) cardsPlayed.push(r.played); }
+  let plies = 0;
+  for (const [P, pref] of plan){ const r = await arcTurn(P, n, pref, true); n = r.n; plies = r.plies; if (r.played) cardsPlayed.push(r.played); }
   ok(cardsPlayed.length >= 1, 'cartas jogadas: ' + cardsPlayed.join(', '));
+  // desde o lote 11 (decisão D5), desistir antes do 10º lance completo (20 meios-lances) não muda a nota: lances tranquilos,
+  // sem carta (se o preferido não valer, o primeiro legal), até o histórico do servidor chegar a 20, e só então as Pretas desistem
+  const mais = [[w, ['d2', 'd3']], [b, ['d7', 'd6']], [w, ['b1', 'c3']], [b, ['f8', 'e7']], [w, ['c1', 'e3']], [b, ['c8', 'd7']], [w, ['a2', 'a3']],
+    [b, ['a7', 'a6']], [w, ['h2', 'h3']], [b, ['h7', 'h6']], [w, ['a1', 'b1']], [b, ['a8', 'b8']], [w, ['b1', 'a1']], [b, ['b8', 'a8']]];
+  for (let i = 0; plies < 20 && i < 40; i++){ const [P, pref] = mais[i % mais.length]; const r = await arcTurn(P, n, pref, false); n = r.n; plies = r.plies; }
+  ok(plies >= 20, 'partida com 20 meios-lances antes da desistência: ' + plies);
   // a posição exata depois da última ação (o socket das Brancas pode ainda não ter recebido o último lance das Pretas)
   const lastSeen = (await w.wait(st(m => m.n === n))).state;
   b.send({ t:'resign' });

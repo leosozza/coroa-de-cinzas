@@ -5,7 +5,9 @@ Uso: python3 tools/meshy_cheer.py [peao bispo dama rei]
 Custo: 3 créditos por personagem (uma ação de animação sobre o rig existente).
 Lê o rig de assets/meshy/state/<slug>@img.json e salva o progresso em "cheer" no mesmo arquivo,
 então rodar de novo não paga duas vezes.
-Saída: assets/meshy/<slug>/cheer.glb (modelo + clipe) e cheer.gltf.json (para o Artifact).
+Saída: assets/meshy/<slug>/cheer.glb (modelo + clipe, reserva local) e cheer.gltf.json (o que o jogo baixa): só o esqueleto e
+a animação, sem malha nem textura (tools/cheer_slim.py), cerca de 80 KB em vez de 1,3 MB.
+Para enxugar um cheer.gltf.json antigo sem gastar créditos: python3 tools/cheer_slim.py assets/meshy/<slug>/cheer.gltf.json
 """
 import subprocess
 import sys
@@ -30,11 +32,12 @@ def cheer(slug):
     d = M.OUT / slug
     full = d / "cheer.full.glb"
     M.download(t["result"]["animation_glb_url"], full)
-    # o jogo só usa o clipe: texturas mínimas para o arquivo ficar leve (cheer.glb -> cheer.gltf.json)
+    # o jogo só usa o clipe: texturas mínimas no cheer.glb (reserva) e, no cheer.gltf.json, só os nós e a animação
     small = d / "cheer.glb"
     subprocess.run(["npx", "-y", "@gltf-transform/cli", "resize", str(full), str(small),
                     "--width", "16", "--height", "16"], check=True, capture_output=True)
     subprocess.run([sys.executable, str(M.ROOT / "tools" / "glb_to_json.py"), str(small)], check=True)
+    subprocess.run([sys.executable, str(M.ROOT / "tools" / "cheer_slim.py"), str(d / "cheer.gltf.json")], check=True)
     s["cheer_done"] = True
     s.save()
     return True

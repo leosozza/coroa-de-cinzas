@@ -19,7 +19,8 @@
 <link rel="stylesheet" href="assets/site.css">
 <script src="assets/site.js" defer></script>
 <style>
-.section--stats { padding: 2rem 0 1.5rem; }
+/* embaixo, a altura da borda rasgada da seção seguinte (44 px, .torn-top::before) mais a folga: antes ela comia a base dos cartões */
+.section--stats { padding: 2rem 0 calc(44px + 1.25rem); }
 .season-line { text-align:center; color:var(--ash); font-size:.95rem; margin:.2rem auto 1.2rem; max-width:640px; }
 .season-line b { color:var(--ember); font-family:var(--f-engrave); }
 .stats-row { display:flex; flex-wrap:wrap; gap:1rem; justify-content:center; }
@@ -88,7 +89,7 @@
       <p class="season-line" id="temporada" hidden></p>
       <div id="minha" hidden></div>
       <div id="painel" role="tabpanel" aria-labelledby="tab-xadrez" tabindex="0"></div>
-      <p class="note">O ranking da temporada mostra até 50 contas que jogaram ranqueada nela. Cada temporada dura 8 semanas; no fim, o pódio fica guardado e cada nota volta metade do caminho até 1500. Convidados jogam ranqueadas, mas só aparecem aqui depois de criar uma conta.</p>
+      <p class="note">O ranking da temporada mostra até 50 contas que jogaram ranqueada nela. Cada temporada dura 8 semanas; no fim, o pódio fica guardado e cada nota volta metade do caminho até 1500. Convidados jogam ranqueadas, mas só aparecem aqui depois de criar uma conta.<span id="nota-login" hidden> O login chega em breve; até lá, sua nota fica guardada neste navegador.</span></p>
     </div>
   </section>
 
@@ -122,11 +123,16 @@
 <script>
 document.addEventListener('DOMContentLoaded', () => {
   const AC = window.AC, { esc, $, $$ } = AC;
+  // reserva: o /assets/site.js fica até 1 h em cache (_headers do deploy) e pode chegar sem o PROVISORIA
+  const PROV = AC.PROVISORIA || { id:'provisoria', name:'Provisória' };
   const painel = $('#painel'), minha = $('#minha'), tabs = $$('.tab');
   const crown = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M8 36l-3-20 10 8 9-15 9 15 10-8-3 20z"/><path d="M8 41h32"/><circle cx="24" cy="27" r="2.5" fill="currentColor"/></svg>';
   const GEM = '<svg class="league__gem" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M24 4l14 14-14 26L10 18z"/><path d="M10 18h28M24 4l-6 14 6 26 6-26z" opacity=".6"/></svg>';
   let pool = new URLSearchParams(location.search).get('pool') === 'arcano' ? 'arcano' : 'xadrez';
   let cfg = AC.LEAGUES_FALLBACK, seq = 0;
+  // provedores de login (como no login.html): com a lista vazia ninguém consegue criar conta, então o texto não manda criar
+  const semLoginP = AC.fetchApi('/api/auth/providers', { token:null }).then(r => !!(r && r.ok && Array.isArray(r.j.providers) && !r.j.providers.length)).catch(() => false);
+  semLoginP.then(v => { if (v) $('#nota-login').hidden = false; });
 
   function select(p, focus){
     pool = p;
@@ -169,9 +175,9 @@ document.addEventListener('DOMContentLoaded', () => {
       $('#temporada').hidden = false;
     }
     const top = r.j.top || [];
-    if (!top.length){ painel.innerHTML = AC.emptyRankHTML(false); AC.wireLinks(); return; }
+    if (!top.length){ const semLogin = await semLoginP; if (my !== seq) return; painel.innerHTML = AC.emptyRankHTML(false, semLogin); AC.wireLinks(); return; }
     const pod = top.slice(0, 3), rest = top;
-    const L = x => AC.leagueOf(cfg, x.r, x.rank);
+    const L = x => AC.leagueOf(cfg, x.r, x.rank, x.provisional);
     painel.innerHTML = `<ol class="podium" aria-label="Pódio">${pod.map(x => `<li class="podium__slot podium__slot--${x.rank}">
         <div class="podium__crown">${crown}</div><div class="podium__pos">${x.rank}º lugar</div>
         <div class="podium__name" title="${esc(x.name)}">${esc(x.name)}</div><div class="podium__r">${x.r}</div>
@@ -188,11 +194,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const R = d.ratings[pool], u = d.user;
     if (!R){ minha.hidden = true; return; }
     minha.hidden = false;
-    const where = R.rank ? `${R.rank}º no ranking` : u.kind !== 'account' ? 'convidados não entram no ranking: crie uma conta para aparecer aqui' : R.provisional ? 'nota provisória: jogue mais ranqueadas para firmar' : 'fora do top 50';
+    const semLogin = await semLoginP;
+    const where = R.rank ? `${R.rank}º no ranking` : u.kind !== 'account' ? (semLogin ? 'convidados não entram no ranking. O login chega em breve; sua nota fica guardada neste navegador.' : 'convidados não entram no ranking: crie uma conta para aparecer aqui')
+      : R.provisional ? 'nota provisória: jogue mais ranqueadas para firmar' : 'fora do top 50';
     minha.innerHTML = `<div class="my-rating"><div class="my-rating__who"><span class="acct__sigil" style="width:48px;height:48px;font-size:1.2rem" aria-hidden="true">${esc(u.name.charAt(0).toUpperCase())}</span>
       <span><small>Sua nota · ${pool === 'arcano' ? 'Arcano' : 'Xadrez Puro'}</small><b>${esc(u.name)}</b></span></div>
       <div><span class="my-rating__num">${R.r}${R.provisional ? '<span title="provisória" aria-hidden="true">?</span><span class="sr-only"> (nota provisória)</span>' : ''}</span></div>
-      <div class="my-rating__meta">${badge({ id:R.league, name:R.leagueName })}<br>${R.games || 0} ${(R.games || 0) === 1 ? 'partida ranqueada' : 'partidas ranqueadas'} · ${esc(where)}</div>
+      <div class="my-rating__meta">${badge(R.provisional ? PROV : { id:R.league, name:R.leagueName })}<br>${R.games || 0} ${(R.games || 0) === 1 ? 'partida ranqueada' : 'partidas ranqueadas'} · ${esc(where)}</div>
       <a class="btn btn--sm" href="${esc(AC.siteUrl('login.html'))}">Sua conta</a></div>`;
   }
 

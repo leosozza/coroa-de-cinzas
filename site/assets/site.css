@@ -521,6 +521,7 @@ p{ margin:0 0 1em; }
 .badge--mestre{ color:#8fb4ff; border-color:rgba(143,180,255,.35); }
 .badge--inquisidor{ color:var(--warn); border-color:rgba(227,193,74,.4); }
 .badge--grao-mestre{ color:var(--void); border-color:rgba(169,133,255,.45); background:rgba(169,133,255,.08); }
+.badge--provisoria{ color:var(--ash); border-style:dashed; }
 .leagues{ display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:14px; }
 .league{ padding:22px 18px; border:1px solid var(--line); background:rgba(23,21,16,.6); text-align:center; }
 .league__gem{ width:44px; height:44px; margin:0 auto 12px; color:currentColor; }
